@@ -1,1 +1,54 @@
-{"name":"DELTA","short_name":"DELTA","description":"Cuadernos para escribir a mano, también sin internet","lang":"es","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#FAF8F4","theme_color":"#E8553D","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+ "name": "DELTA",
+ "short_name": "DELTA",
+ "description": "Cuadernos para escribir a mano, también sin internet",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f6f4ef",
+ "theme_color": "#f6f4ef",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "share_target": {
+  "action": "./recibir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "titulo",
+   "files": [
+    {
+     "name": "archivo",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "image/*"
+     ]
+    }
+   ]
+  }
+ },
+ "file_handlers": [
+  {
+   "action": "./",
+   "accept": {
+    "application/pdf": [
+     ".pdf"
+    ]
+   }
+  }
+ ]
+}

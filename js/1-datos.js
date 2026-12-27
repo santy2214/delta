@@ -48,7 +48,7 @@ let van=0;const malas=new Map();
 const put=async(k,v)=>{van++;guardando();const ok=await run("readwrite",s=>s.put(v,k))!==undefined;van--;ok?malas.delete(k):malas.set(k,v);if(!van)guardado(!malas.size);return ok};
 /* lo que no se pudo guardar se reintenta mientras la app siga abierta */
 setInterval(()=>{if(!van)for(const[k,v]of[...malas])put(k,v)},8000);
-return{get:k=>run("readonly",s=>s.get(k)),put,del:k=>run("readwrite",s=>s.delete(k)),keys:()=>run("readonly",s=>s.getAllKeys())}})();
+return{get:k=>run("readonly",s=>s.get(k)),put,/* para archivos: sin reintento, quien llama decide */pon:async(k,v)=>await run("readwrite",s=>s.put(v,k))!==undefined,del:k=>run("readwrite",s=>s.delete(k)),keys:()=>run("readonly",s=>s.getAllKeys())}})();
 
 /* ---------- codificación compacta de trazos ---------- */
 function enc(s){if(s.e)return s.e;const b=[];let lx=0,ly=0;const vi=n=>{n=n<0?-n*2-1:n*2;while(n>127){b.push(n&127|128);n=Math.floor(n/128)}b.push(n)};
@@ -61,6 +61,8 @@ const decAll=a=>{const o=[];for(const e of a||[])try{o.push(dec(e))}catch{}retur
 
 /* ---------- estado y sincronización ---------- */
 let assets=null,db=null,uid=null,sample=null,mcp=null,dl=null,colN=null,colP=null,gotRemote=false,localOnly=false;
+/* texto de los PDF, ya normalizado, para el buscador: nota → texto */
+const TXP=new Map();
 const notes=new Map(),pages=new Map(),mine=new Set(),plant=new Map();
 /* lo que alguien puso en la hoja; el fondo de un PDF no cuenta */
 const tinta=p=>p.strokes.some(s=>s.t!=="b");

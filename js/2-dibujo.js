@@ -57,6 +57,7 @@ function drawPage(g,p,n,exp,view){const c=pal(n,exp),ss=p?p.strokes:[];if(n)pape
 function patch(p,ss){if(!p.bm||p.bmDirty){p.bmDirty=true;return}const b=[1e9,1e9,-1e9,-1e9];for(const s of ss){b[0]=Math.min(b[0],s.b[0]);b[1]=Math.min(b[1],s.b[1]);b[2]=Math.max(b[2],s.b[2]);b[3]=Math.max(b[3],s.b[3])}for(const i of[0,1])b[i]=Math.floor((b[i]-2)*p.bmS)/p.bmS;for(const i of[2,3])b[i]=Math.ceil((b[i]+2)*p.bmS)/p.bmS;const g=p.bm.getContext("2d");g.save();g.beginPath();g.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.clip();drawPage(g,p,cur,false,b);g.restore()}
 
 const stage=$("stage"),cb=$("base"),cl=$("live"),gb=cb.getContext("2d"),gl=cl.getContext("2d");
+const PG=h("button",{id:"pg",type:"button",hidden:true,title:"Ver las páginas",onclick:()=>paginasDlg()});stage.append(PG);
 let V={s:1,x:0,y:0},W=0,H=0,D=1,sel=null,settle;
 /* si Android descarta la memoria gráfica, se vuelve a pintar */
 for(const c of[cb,cl])c.addEventListener("contextrestored",()=>{for(const p of pages.values())p.bmDirty=true;if(cur)render()});
@@ -73,7 +74,7 @@ function paint(){if(!cur||!W)return;gb.setTransform(D,0,0,D,0,0);gb.clearRect(0,
     gb.fillStyle="#00000014";rr(gb,V.x-3,y,PW*V.s+6,hh+6,24*V.s);gb.fill();gb.fillStyle="#00000024";rr(gb,V.x-1,y,PW*V.s+2,hh+2.5,21*V.s);gb.fill();
     if(fine&&!gest&&V.s*D>p.bmS*1.1){gb.save();gb.translate(V.x,y);gb.scale(V.s,V.s);rr(gb,0,0,PW,PH,20);gb.clip();drawPage(gb,p,cur,false,[-V.x/V.s,-y/V.s,(W-V.x)/V.s,(H-y)/V.s]);gb.restore()}
     else gb.drawImage(p.bm,V.x,y,PW*V.s,hh)});
-  const a=$("addp"),ay=V.y+top_(cur.pages.length)*V.s;a.style.left=Math.max(8,V.x+PW*V.s/2-80)+"px";a.style.top=ay+8+"px";a.hidden=ay>H;drawSel()}
+  const a=$("addp"),ay=V.y+top_(cur.pages.length)*V.s;a.style.left=Math.max(8,V.x+PW*V.s/2-80)+"px";a.style.top=ay+8+"px";a.hidden=ay>H;const np=cur.pages.length;PG.hidden=np<2;if(np>1)PG.textContent=`${pagAct()+1} / ${np}`;drawSel()}
 function moved(){clamp();render();gest=true;clearTimeout(settle);settle=setTimeout(()=>{gest=false;render()},160)}
 new ResizeObserver(()=>{if(!cur)return;const r=stage.getBoundingClientRect();const w0=W;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);if(!W)return;for(const c of[cb,cl]){c.width=Math.round(W*D);c.height=Math.round(H*D)}if(!w0||PW*V.s>W||(PW*V.s>w0-40&&V.s<1))fit();clamp();render()}).observe(stage);
 const repaint=()=>{for(const p of pages.values())p.bmDirty=true;thumbs.clear();if(cur){tools();render()}else drawLib()};

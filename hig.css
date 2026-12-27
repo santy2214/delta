@@ -105,3 +105,4 @@ legend{color:var(--mut);font-size:15px;font-weight:600}
 @media(max-width:480px){#lib h1{font-size:30px}}
 .solo #txt .lb{display:none}#pend #pnb{width:auto;max-width:220px}
 #pend .pri,#rep .pri,#resp .pri{background:var(--soft);color:var(--tint)}
+#pg{position:absolute;right:14px;bottom:calc(14px + var(--sab));z-index:2;min-height:36px;padding:0 14px;font-size:15px;background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--lift);color:var(--ink);font-variant-numeric:tabular-nums}
