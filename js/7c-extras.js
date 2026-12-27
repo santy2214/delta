@@ -63,7 +63,7 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
       for(const k in d.ls||{})if(k.startsWith("trazo."))try{localStorage.setItem(k,d.ls[k])}catch{}
       location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
 const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
-const APP_V="v10";
+const APP_V="v11";
 /* borra solo la copia guardada de la app (no tus notas) y la baja de nuevo */
 async function actualizaApp(){try{const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)throw 0}catch{toast("Sin internet: no se puede actualizar ahora. Tus notas siguen intactas.",6000);return}toast("Actualizando…",4000);try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}location.reload()}
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
