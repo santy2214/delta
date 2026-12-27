@@ -27,7 +27,7 @@ const SIM={gorro:["Estudio","M2 9l10-5 10 5-10 5zM6 11.5V17c3 2.5 9 2.5 12 0v-5.
 const okImg=x=>typeof x==="string"&&x.length<80000&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x);
 const okLogo=x=>x===""||Object.hasOwn(MARCA,x)||Object.hasOwn(SIM,x)||okImg(x);
 const TONO={auto:["Blanco"],crema:["Crema","#fdf5dc","#e2d6ae"],rosa:["Rosa","#fdebf0","#eccad5"],cielo:["Celeste","#e8f3fd","#c0d9ee"],menta:["Menta","#e6f6ee","#bcdfcd"],noche:["Noche"]};
-const DEF=[["Suma","mandarina","sol","suma"],["Labfarmacare","menta","cuadros","farmacare"],["Estudio","indigo","rayas","gorro"],["Personal","chicle","ondas","casa"],["Freelance","mostaza","puntos","maletin"],["Diario","vino","liso","libro"]];
+const DEF=[["Suma","mandarina","sol","suma"],["Labfarmacare","menta","cuadros","farmacare"],["Estudio","indigo","rayas","gorro"],["Personal","chicle","ondas","casa"],["Freelance","mostaza","puntos","maletin"],["Diario","vino","liso","libro"],["Mastercard","tomate","cuadros","escudo","Estudio"]];
 const defLogo=id=>DEF.find(d=>"a-"+d[0]===id)?.[3]||"";
 const lum=x=>{const v=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
 const onC=x=>1.05/(lum(x)+.05)>=(lum(x)+.05)/.0535?"#fff":"#0d0c14";
@@ -56,7 +56,7 @@ let assets=null,db=null,uid=null,sample=null,mcp=null,dl=null,colN=null,colP=nul
 const notes=new Map(),pages=new Map(),mine=new Set(),plant=new Map();
 /* lo que alguien puso en la hoja; el fondo de un PDF no cuenta */
 const tinta=p=>p.strokes.some(s=>s.t!=="b");
-let cur=null,view=null,query="",limit=60;const books=new Map(DEF.map(([a,c,p,g],i)=>["a-"+a,{id:"a-"+a,name:a==="Diario"?"Journalism":a,color:c,cover:p,logo:g,area:AREAS.includes(a)?a:"Personal",hidden:false,created:i,def:true}]));
+let cur=null,view=null,query="",limit=60;const books=new Map(DEF.map(([a,c,p,g,ar],i)=>["a-"+a,{id:"a-"+a,name:a==="Diario"?"Journalism":a,color:c,cover:p,logo:g,area:AREAS.includes(ar)?ar:AREAS.includes(a)?a:"Personal",hidden:false,created:i,def:true}]));
 const live=()=>[...books.values()].filter(b=>!b.hidden).sort((a,b)=>a.created-b.created);
 const bookOf=n=>{const b=books.get(n.nb);return b&&!b.hidden?b:books.get("a-"+n.area)&&!books.get("a-"+n.area).hidden?books.get("a-"+n.area):live()[0]||[...books.values()][0]};
 const newNote=o=>({id:nid(),title:"",nb:null,area:"Personal",tipo:"Apunte",paper:ls.get("paper","rayas"),tono:ls.get("tono","auto"),pages:[],pdel:[],hojas:{},pend:false,links:[],reg:[],bor:[],voz:"",acta:"",conv:{},notion:null,event:null,sent:[],created:Date.now(),updated:Date.now(),trash:false,...o});
