@@ -1,0 +1,64 @@
+"use strict";
+/* DELTA. Respaldo, repaso para estudiar y revisión semanal de Journalism. Todo vive en este dispositivo. */
+const REP=h("section",{id:"rep"}),RESP=h("section",{id:"resp"});PEND.after(REP);$("recent").after(RESP);
+document.head.append(h("style",{},`#rep,#resp{margin:0 0 34px}#rep h2,#resp h2{margin:0 0 8px}#rep .rt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+#rev{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);color:var(--ink);padding:20px clamp(16px,4vw,48px) 60px}#rev .rh{display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:8px 0 12px}
+#rev canvas{width:100%;max-width:600px;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin:6px 0 18px}#rev input{width:100%;max-width:600px;margin:4px 0}`));
+const hoyS=()=>ymd(),addD=k=>{const d=new Date();d.setDate(d.getDate()+k);return ymd(d)},fechaL=s=>new Date(s+"T12:00").toLocaleDateString("es-CO",{weekday:"short",day:"numeric",month:"short"});
+const mon=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+
+/* ---------- repaso espaciado: 1, 3, 7, 14 y 30 días, por nota ---------- */
+const INT=[1,3,7,14,30];let repaso=ls.get("repaso",{});
+const repGuarda=()=>{ls.set("repaso",repaso);drawLib()};
+const repasoOn=n=>!!repaso[n.id];
+function repToggle(n){if(repaso[n.id])delete repaso[n.id];else repaso[n.id]={e:0,d:addD(INT[0])};repGuarda();toast(repaso[n.id]?"Te la mostraré para repasar mañana.":"Quitada del repaso.")}
+function repUI(){REP.hidden=!!view;if(view)return;const hoy=hoyS(),dom=new Date().getDay()===0,
+  all=Object.entries(repaso).map(([id,r])=>[notes.get(id),r]).filter(([n])=>n&&!n.trash),due=all.filter(([,r])=>r.d<=hoy).sort((a,b)=>a[1].d<b[1].d?-1:1);
+  const kids=[];
+  if(dom&&books.get("a-Diario")&&!books.get("a-Diario").hidden)kids.push(h("div",{className:"rt"},h("span",{},"Hoy es domingo: toca la revisión de la semana de Journalism."),h("button",{className:"pri",type:"button",onclick:revision},"Revisar la semana")));
+  if(all.length){kids.push(h("h2",{style:"margin-top:14px"},`Para repasar (${due.length})`));
+    if(!due.length){const nx=all.map(([n,r])=>[r.d,n]).sort()[0];kids.push(h("p",{className:"mut sm",style:"margin:0"},`Nada para repasar hoy. Siguiente: «${nx[1].title||"Sin título"}», ${fechaL(nx[0])}.`))}
+    for(const[n,r]of due){const b=bookOf(n),dias=Math.round((new Date(hoy+"T12:00")-new Date(r.d+"T12:00"))/864e5);
+      kids.push(h("div",{className:"rt"},h("button",{className:"pv",type:"button",style:"text-align:left;padding:0;min-height:0;font-weight:600",onclick:()=>openNote(n.id)},n.title||"Sin título",h("span",{className:"mut sm",style:"display:block;font-weight:400"},b.name+(dias>0?` · atrasada ${dias} d`:" · toca hoy")+` · repaso ${r.e+1}`)),
+        h("span",{className:"row",style:"gap:8px"},h("button",{className:"pri",type:"button",onclick:()=>{const e=Math.min(r.e+1,INT.length-1);repaso[n.id]={e,d:addD(INT[e])};repGuarda()}},"Repasé"),h("button",{className:"sec",type:"button",onclick:()=>{repaso[n.id]={e:0,d:addD(1)};repGuarda()}},"Aún no"))))}}
+  REP.replaceChildren(...kids);REP.hidden=!kids.length}
+
+/* ---------- revisión semanal de Journalism ---------- */
+async function revision(){const des=Date.now()-7*864e5,l=[...notes.values()].filter(n=>!n.trash&&bookOf(n).id==="a-Diario"&&n.created>=des).sort((a,b)=>a.created-b.created),
+  key=ymd(mon()),gd=ls.get("revision",{}),v=gd[key]||{p:["","",""],c:""},sv=()=>{gd[key]=v;ls.set("revision",gd)};
+  const R=h("div",{id:"rev",role:"dialog","aria-label":"Revisión de la semana"}),cierra=()=>{R.remove();document.body.style.overflow=""};
+  const inp=(ph,get,set)=>h("input",{type:"text",maxLength:240,placeholder:ph,value:get(),oninput:e=>{set(e.target.value);sv()}});
+  R.append(h("div",{className:"rh"},h("h2",{style:"margin:0"},"Revisión de la semana"),h("button",{className:"sec",type:"button",onclick:cierra},"Cerrar")),
+    h("p",{className:"mut sm"},l.length?`${l.length===1?"1 entrada":l.length+" entradas"} de los últimos 7 días. Léelas de corrido y responde abajo.`:"No hay entradas de Journalism en los últimos 7 días."));
+  document.body.append(R);document.body.style.overflow="hidden";
+  for(const n of l){R.append(h("h3",{style:"margin:14px 0 0"},(n.title||"Sin título")+" · "+fdate(n.created)));
+    for(const id of n.pages){const p=await loadPage(id,n.id,false);if(!R.isConnected)return;if(n.pages.length>1&&!tinta(p))continue;try{await listas(p,n)}catch{}
+      const c=h("canvas",{width:600,height:Math.round(PH*.6),"aria-label":"Página de "+(n.title||"entrada")}),g=c.getContext("2d");g.scale(.6,.6);drawPage(g,p,n);R.append(c)}}
+  R.append(h("h3",{style:"margin:10px 0 4px"},"Tres patrones que veo"),inp("Patrón 1",()=>v.p[0],t=>v.p[0]=t),inp("Patrón 2",()=>v.p[1],t=>v.p[1]=t),inp("Patrón 3",()=>v.p[2],t=>v.p[2]=t),
+    h("h3",{style:"margin:14px 0 4px"},"Un cambio para la próxima semana"),inp("Un solo cambio, concreto",()=>v.c,t=>v.c=t),
+    h("p",{className:"mut sm"},"Se guarda mientras escribes."),h("button",{className:"pri",type:"button",onclick:cierra},"Listo"))}
+const NR=h("button",{id:"nbrev",className:"sec",type:"button",hidden:true,onclick:revision},"Revisar la semana");$("nbedit").before(NR);
+
+/* ---------- respaldo y restauración ---------- */
+async function respaldoHacer(){toast("Preparando el respaldo…",3000);const notas=[],pags=[];
+  for(const n of notes.values()){notas.push({id:n.id,...noteOut(n)});for(const id of n.pages){const p=await loadPage(id,n.id,false);pags.push({id,note:n.id,s:p.strokes.map(enc),del:[...p.dead]})}}
+  const lsx={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("trazo."))lsx[k]=localStorage.getItem(k)}
+  const data={delta:1,at:Date.now(),notas,pags,cuadernos:[...books.values()].map(b=>({id:b.id,...bookOut(b)})),ls:lsx},
+    blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=h("a",{href:URL.createObjectURL(blob),download:`DELTA-respaldo-${ymd()}.json`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  ls.set("respaldoAt",Date.now());drawLib();toast(`Respaldo guardado: ${notas.length} notas. Búscalo en Descargas y cópialo a un lugar seguro.`,9000)}
+function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch{toast("Ese archivo no es un respaldo de DELTA.",7000);return}
+  if(d?.delta!==1||!Array.isArray(d.notas)||!Array.isArray(d.pags)){toast("Ese archivo no es un respaldo de DELTA.",7000);return}
+  open("Restaurar respaldo",h("p",{},`Respaldo del ${new Date(d.at).toLocaleString("es-CO",{dateStyle:"long",timeStyle:"short"})}: ${d.notas.length} notas y ${d.pags.length} páginas.`),h("p",{className:"mut sm"},"Las notas con el mismo código se reemplazan por las del respaldo. Las demás se conservan."),
+    h("div",{className:"row wrap"},h("button",{className:"pri",type:"button",onclick:async()=>{shut();toast("Restaurando…",5000);
+      for(const x of d.cuadernos||[]){const{id,...o}=x;await idb.put("c:"+id,o)}
+      for(const x of d.notas){const{id,...o}=x;await idb.put("n:"+id,{isNew:true,patch:["title"],note:o})}
+      for(const x of d.pags)await idb.put("p:"+x.id,{note:x.note,s:x.s,del:x.del,isNew:true});
+      for(const k in d.ls||{})if(k.startsWith("trazo."))try{localStorage.setItem(k,d.ls[k])}catch{}
+      location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
+const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
+function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
+  RESP.replaceChildren(h("h2",{},"Respaldo"),h("p",{className:"mut sm",style:"margin:0 0 10px"},at?`Último respaldo: ${new Date(at).toLocaleDateString("es-CO",{day:"numeric",month:"long"})}${dias>0?` (hace ${dias} días)`:" (hoy)"}.`:"Aún no has hecho ningún respaldo. Tus notas solo están en esta tablet."),
+    h("div",{className:"row wrap",style:"gap:8px"},h("button",{className:"pri",type:"button",onclick:respaldoHacer},"Guardar respaldo"),h("button",{className:"sec",type:"button",onclick:()=>fileR.click()},"Restaurar desde archivo"),fileR))}
+setTimeout(()=>{const at=ls.get("respaldoAt",0);if(notes.size&&Date.now()-at>7*864e5&&!view)toast(at?"Hace más de una semana que no guardas un respaldo.":"Aún no tienes ningún respaldo de tus notas.",12000,{t:"Guardar ahora",f:respaldoHacer})},6000);
+
+const _drawLib2=drawLib;drawLib=function(){_drawLib2();NR.hidden=view!=="a-Diario";repUI();respUI()};
