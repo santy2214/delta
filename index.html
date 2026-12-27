@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>DELTA</title>
+<meta name="claude:search" content="Handwriting notes app (cuadernos para escribir a mano) in Spanish. A shelf of coloured notebooks with patterned covers and logos; write inside with a pen or stylus on ruled, grid, dotted or blank paper in several tones, turn handwriting into text with Claude, and send notes and tasks to Notion and events to Google Calendar. Each notebook tints its own pages. Similar to a digital notebook, ink notes, note-taking tablet app.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22116%22%20fill=%22%23E8553D%22/%3E%3Cg%20transform=%22translate%28106%20106%29%20scale%282.5%29%22%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%2212%22%3E%3Cpath%20d=%22M52%2092H94%22%20stroke=%22%231B1B1F%22/%3E%3Cpath%20d=%22M26%2092L60%2026L94%2092%22%20stroke=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icono.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#E8553D">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131218);--ink:light-dark(#17152a,#f1effa);--mut:light-dark(#5e5a75,#aca8c4);--line:light-dark(#dfdce9,#35323f);--soft:light-dark(#f4f2fa,#1e1c26);--card:light-dark(#fff,#1e1c26);--red:light-dark(#c3222b,#ff8a8a);--nb:#3a4fd8;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.lbl b{font-family:Gabarito,Figtree,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:12px;padding:0 16px;font-weight:600}
+input,select,textarea{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ink);flex:none}
+.pri{background:var(--ink);color:var(--bg)}.sec{border:1.5px solid currentColor}.dan{color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.mut{color:var(--mut)}.sm{font-size:14px}.w{max-width:1240px;margin:auto;padding-inline:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#cantos{display:flex;height:10px}#cantos i{flex:1}
+#lib .top{padding-block:18px 6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#lib .top h1{display:flex;align-items:center;gap:10px}#mark{display:block;flex:none}
+#lib h1{font-size:40px;font-weight:800;line-height:1;margin:0 12px 0 0;letter-spacing:.01em}
+#q{flex:1 1 220px;background:var(--soft);border-color:transparent}
+#lib main{padding-block:14px 60px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:44px}
+#lib h2{font-size:22px;margin:0 0 14px;line-height:1.2}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:26px 22px;margin-bottom:38px}
+/* La tapa: lomo oscuro, etiqueta blanca, elástico y cantos de papel */
+.cua{position:relative;display:block;padding:0;aspect-ratio:3/4;border-radius:5px 14px 14px 5px;background-color:var(--c);background-image:var(--pt);background-size:var(--ps);background-position:center;box-shadow:3px 3px 0 -1px light-dark(#fff,#dcd9e6),4px 4px 0 -1px #0003,0 10px 20px -8px #0006;transition:transform .16s;text-align:left}
+.cua::before{content:"";position:absolute;inset:0 auto 0 0;width:13%;background:color-mix(in srgb,var(--c) 72%,#000);border-radius:5px 0 0 5px}
+.cua::after{content:"";position:absolute;inset:0 9% 0 auto;width:7px;background:color-mix(in srgb,var(--c) 62%,#000)}
+.cua:hover{transform:translateY(-5px)}
+.lbl{position:absolute;left:17%;right:15%;top:15%;background:#fff;color:#17152a;border-radius:6px;padding:8px 8px;z-index:1}
+.lbl b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}.lbl span{font-size:13px;font-weight:500;color:#5e5a75}
+.logo{position:absolute;left:17%;right:15%;top:51%;bottom:11%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;z-index:1}.logo img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0004)}
+.disc{position:relative;height:100%;aspect-ratio:1;border-radius:50%;background:var(--c);color:var(--on)}.disc svg.sim{position:absolute;inset:13%;width:74%;height:74%;stroke-width:1.6}
+.mas{border:2px dashed var(--line);border-radius:5px 14px 14px 5px;aspect-ratio:3/4;width:100%;color:var(--mut);display:grid;place-content:center;justify-items:center;gap:8px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px;align-content:start}
+.note{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;align-self:start;text-align:left;padding:0;min-height:0;font-weight:500;border-radius:8px}
+.note canvas{display:block;width:100%;aspect-ratio:1000/1180;border:1.5px solid var(--line);border-top:7px solid var(--c);border-radius:8px;background:var(--card)}
+.note b{display:block;margin-top:8px;line-height:1.3;overflow-wrap:anywhere}
+#nsync{border:1.5px solid var(--line);font-size:14px;border-radius:22px;display:flex;align-items:center;gap:8px}#nsync::before{content:"";width:9px;height:9px;border-radius:50%;background:#2a9d5c}#nsync[data-s=va]::before{background:#e0a100}#nsync[data-s=mal]::before{background:#d6323b}
+.cel{position:relative}.cel .note{width:100%}.mn{position:absolute;top:12px;right:6px;width:44px;padding:0;display:grid;place-items:center;background:var(--card);border-radius:50%;box-shadow:0 1px 5px #0003}.mn svg{stroke-width:4}
+.empty{grid-column:1/-1;background:var(--soft);border-radius:16px;padding:28px 24px}.empty p{margin:0}
+.ev{border-top:1.5px solid var(--line);padding:10px 0}.ev b{display:block;line-height:1.3;overflow-wrap:anywhere}.ev button{padding:0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){#lib main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){#shelf,.sheets{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}.w{padding-inline:16px}}
+#nbhead{background-color:var(--nb);color:var(--on);background-image:var(--pt);background-size:var(--ps)}
+#nbhead .w{padding-block:12px 24px}
+#nbhead h1{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1.05;margin:10px 0 14px;overflow-wrap:anywhere}
+#nbhead .in{background:var(--nb);border-radius:16px;padding:4px 16px 16px;width:fit-content;max-width:100%}
+#nbhead .pri{background:var(--on);color:var(--nb)}
+#nblogo{width:72px;height:72px;flex:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;margin-top:2px}#nblogo img{width:100%;height:100%;object-fit:contain}#nbhead .nm{display:flex;gap:14px;align-items:center}
+#nbhead :focus-visible,#ed header :focus-visible{outline-color:var(--on)}
+</style>
+<section id="lib"><div id="cantos" aria-hidden="true"></div>
+<div id="home"><div class="w top"><h1><img id="mark" alt="" width="44" height="44" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22116%22%20fill=%22%23E8553D%22/%3E%3Cg%20transform=%22translate%28106%20106%29%20scale%282.5%29%22%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%2212%22%3E%3Cpath%20d=%22M52%2092H94%22%20stroke=%22%231B1B1F%22/%3E%3Cpath%20d=%22M26%2092L60%2026L94%2092%22%20stroke=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">DELTA</h1><input id="q" type="search" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas"><button id="askall" class="sec">Preguntar a Claude</button><button id="pdfb" class="sec" hidden>Abrir PDF</button><button id="new" class="pri">Nueva nota</button></div>
+<main class="w"><div><p id="libmsg" class="mut sm" role="status" style="margin:0 0 10px">Abriendo tus cuadernos…</p><div id="shelfbox"><h2>Cuadernos</h2><div id="shelf"></div></div><div class="row wrap" style="justify-content:space-between;margin-bottom:14px"><h2 id="rech" style="margin:0">Recientes</h2><button id="nsync" hidden>Notion al día</button></div><div id="recent" class="sheets"></div><p style="margin:28px 0 0"><button id="trashb" class="mut" style="padding:0">Papelera</button></p></div>
+<aside><h2>Próximos 7 días</h2><div id="agenda"></div><h2 style="margin-top:32px">Resumen semanal</h2><div id="semana"></div></aside></main></div>
+<div id="nbv" hidden><div id="nbhead"><div class="w"><div class="in"><button id="nbback" style="padding:0 12px 0 0;display:flex;gap:6px;align-items:center"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg>Cuadernos</button><div class="nm"><div id="nblogo"></div><h1 id="nbname"></h1></div><div class="row wrap"><button id="nbnew" class="pri">Nueva nota</button><button id="nbedit" class="sec">Editar cuaderno</button></div></div></div></div><div class="w" style="padding-block:24px 60px"><div id="grid" class="sheets"></div></div></div>
+</section>
+
+<style>
+#ed{position:fixed;inset:0;display:flex;flex-direction:column;background:color-mix(in srgb,var(--nb) 20%,light-dark(#fff,#131218))}
+#ed header{background:var(--nb);color:var(--on);display:flex;align-items:center;gap:4px;padding:4px 8px}
+#title{background:transparent;border-color:transparent;font:600 19px/1.3 Gabarito,Figtree,sans-serif;flex:1;padding:6px 8px}#title::placeholder{color:inherit;opacity:.75}
+#where{border:1.5px solid currentColor;min-height:36px;padding:0 12px;border-radius:18px;font-size:14px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+#save{white-space:nowrap;padding:0 8px}#ed header .pri{background:var(--on);color:var(--nb)}
+#tools{background:var(--card);display:flex;gap:2px;align-items:center;padding:4px 8px;overflow-x:auto;margin:8px auto 0;border-radius:16px;max-width:calc(100% - 16px);box-shadow:0 2px 8px #0002;flex:none}
+#tools button{flex:none;width:44px;padding:0;display:grid;place-items:center}
+#tools button[aria-pressed=true]{background:var(--nb);color:var(--on)}
+#tools button.cl[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 3px var(--ink)}
+#tools i{flex:none;width:1.5px;height:26px;background:var(--line);margin:0 6px}
+.dot{width:24px;height:24px;border-radius:50%;display:block}.wd{border-radius:9px;background:currentColor;width:22px;display:block}
+#body{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#live{cursor:crosshair}
+#addp,#selbar{position:absolute;background:var(--card);box-shadow:0 2px 10px #0003;z-index:2}#selbar{border-radius:12px;display:flex}
+#panel{width:380px;background:var(--bg);border-left:1.5px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+#panel h2{font-size:19px;margin:10px 0 0}#panel textarea{min-height:130px;resize:vertical;line-height:1.45}
+.row{display:flex;gap:8px;align-items:center}.row>.g{flex:1}.wrap{flex-wrap:wrap}
+.item{border-top:1.5px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.ans{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+@media(max-width:860px){#panel{position:absolute;inset:0;width:auto;z-index:4;border:0}.lb{display:none}}
+@media(max-width:600px){#save,#where{display:none}}
+</style>
+<section id="ed" hidden>
+<header><button id="back" aria-label="Volver" style="padding:0 10px"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg></button><input id="title" aria-label="Título de la nota" placeholder="Sin título" maxlength="200"><span id="save" class="sm" role="status"></span><button id="where" title="Mover a otro cuaderno"></button><button id="txt" class="pri">Texto<span class="lb"> y envíos</span></button><button id="more" aria-label="Más opciones" style="padding:0 10px"><svg class="i"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button></header>
+<div id="tools" role="toolbar" aria-label="Herramientas"></div>
+<div id="body"><div id="stage"><canvas id="base"></canvas><canvas id="live"></canvas><button id="addp">Agregar página</button><div id="selbar" hidden><button id="seldup">Duplicar</button><button id="seldel" class="dan">Borrar</button></div></div><div id="panel" hidden></div></div>
+</section>
+
+<style>
+dialog{border:0;border-radius:18px;padding:22px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 12px;font-size:23px;line-height:1.2}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:600;font-size:15px}dialog label.row{display:flex;font-weight:500}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;padding:0 0 6px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{padding:0;width:44px;height:44px;border-radius:50%;background-color:var(--c);box-shadow:inset 0 0 0 1.5px #0002}.pick button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.pick.pat button{border-radius:10px;background-image:var(--pt);background-size:var(--ps);width:52px}
+.pick.lg button{border-radius:10px;background:var(--soft);display:grid;place-items:center;overflow:hidden}.pick.lg img{width:36px;height:36px;object-fit:contain}
+.ced{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:start}.ced .cua{width:128px;pointer-events:none}@media(max-width:460px){.ced{grid-template-columns:minmax(0,1fr)}.ced .cua{margin:auto}}
+.hojas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hojas button{padding:0;min-height:0;font-size:14px;border-radius:8px;display:grid;gap:4px;justify-items:center}.hojas canvas{width:100%;border-radius:7px;border:1.5px solid var(--line);display:block}.hojas button[aria-pressed=true] canvas{outline:3px solid var(--ink);outline-offset:1px}@media(max-width:460px){.hojas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fila{display:grid;gap:1px;text-align:left;padding:8px 10px;width:100%;border-radius:10px;font-weight:500}.fila:hover{background:var(--soft)}.fila b{line-height:1.3;overflow-wrap:anywhere}
+.bt{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;color:inherit;text-decoration:none}
+#dicb[aria-pressed=true]{background:#c3222b;color:#fff;border-color:#c3222b}#mic[aria-pressed=true]{background:#c3222b!important;color:#fff!important}
+.pad{width:100%;aspect-ratio:960/380;border:1.5px solid var(--line);border-radius:12px;touch-action:none;background:var(--card);display:block}.barra{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.barra i{display:block;height:100%;width:0;background:var(--ink)}
+.segs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px}.segs button{padding:0 4px}.segs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prev{max-height:170px;overflow:auto;white-space:pre-wrap;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:14px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);z-index:20;font-weight:500;display:flex;align-items:center;gap:12px}#toast[hidden]{display:none}#toast button{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:32px}
+</style>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));try{navigator.storage?.persist?.()}catch{}</script>
+<script src="js/1-datos.js"></script>
+<script src="js/2-dibujo.js"></script>
+<script src="js/3-editor.js"></script>
+<script src="js/4-biblioteca.js"></script>
+<script src="js/5-claude.js"></script>
+<script src="js/6-conectores.js"></script>
+<script src="js/7-medios.js"></script>
+<script src="js/8-inicio.js"></script>
+</body></html>
