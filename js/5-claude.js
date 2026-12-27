@@ -46,6 +46,8 @@ function secciones(n){const L=ligadas(n),sg=sugeridas(n),url=n.notion?.url;retur
   sg.length?h("p",{className:"mut sm",style:"margin:0"},"Hablan de lo mismo:"):null,...sg.map(x=>h("button",{className:"fila",onclick:()=>ligar(n,x,true)},h("b",{},"+ "+(x.title||"Sin título")),h("span",{className:"mut sm"},bookOf(x).name))),
   h("button",{className:"sec",onclick:()=>ligarDlg(n)},"Relacionar con otra nota")]}
 function panel(){const n=cur,el=$("panel");if(!n||el.hidden)return;const any=n.pages.some(p=>n.conv[p]?.sig),sv=()=>touchNote(n,"conv");
+  if(localOnly){const S=secciones(n),i=S.findIndex(x=>x?.textContent==="Notas relacionadas");el.replaceChildren(h("div",{className:"row"},h("h2",{className:"g",style:"margin:0"},"Texto de la nota"),h("button",{onclick:()=>el.hidden=true},"Cerrar")),
+    h("p",{className:"mut sm",style:"margin:0"},"Lo que escribas aquí te sirve para encontrar la nota con el buscador."),h("textarea",{id:"dict",value:n.voz,"aria-label":"Texto de la nota",placeholder:"Resumen, nombres, palabras clave",style:"min-height:140px",oninput:e=>{n.voz=e.target.value;touchNote(n,"voz")}}),...S.slice(i).filter(Boolean));return}
   const tk=allOf(n,"tasks"),ev=allOf(n,"events");
   el.replaceChildren(...[h("div",{className:"row"},h("h2",{className:"g",style:"margin:0"},"Texto y envíos"),h("button",{onclick:()=>el.hidden=true},"Cerrar")),
   !sample?h("p",{className:"mut",style:"margin:0"},"Claude no está disponible en esta vista. Abre DELTA desde claude.ai con tu sesión iniciada."):working?h("div",{className:"row"},h("span",{className:"g"},"Claude está leyendo tu letra…"),h("button",{onclick:()=>working?.abort()},"Detener")):

@@ -2,7 +2,9 @@
 /* DELTA. Medios: fotos, PDF y descargas. Los archivos comparten ámbito y se cargan en orden. */
 
 /* ---------- exportar ---------- */
-const blob=async(p,n,w,type)=>{await listas(p,n);return new Promise(r=>{const c=document.createElement("canvas");c.width=w;c.height=Math.round(w*PH/PW);const g=c.getContext("2d");g.scale(w/PW,w/PW);drawPage(g,p,n,true);c.toBlob(r,type,.9)})};
+/* toDataURL y no toBlob: Chrome puede aplazar toBlob varios segundos por página */
+const blob=async(p,n,w,type)=>{await listas(p,n);const c=document.createElement("canvas");c.width=w;c.height=Math.round(w*PH/PW);const g=c.getContext("2d");g.scale(w/PW,w/PW);drawPage(g,p,n,true);
+  const t=atob(c.toDataURL(type,.9).split(",")[1]),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);c.width=c.height=0;await new Promise(r=>setTimeout(r));return new Blob([b],{type})};
 const xm=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 /* copias pequeñas de las fotos para la imagen de Notion, que admite 200 KB en total */
 async function fotosMini(p,n){const o={},ids=[...new Set(itemsDe(p,n).filter(s=>s.a).map(s=>s.a))];if(!ids.length)return o;await listas(p,n);const cupo=95000/ids.length;for(const a of ids){const r=getImg(a);if(!r.ok)continue;for(const[w,q]of[[900,.6],[700,.5],[520,.45],[360,.4],[220,.35]]){const k=Math.min(1,w/r.im.naturalWidth),c=h("canvas",{width:Math.max(1,Math.round(r.im.naturalWidth*k)),height:Math.max(1,Math.round(r.im.naturalHeight*k))});c.getContext("2d").drawImage(r.im,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",q);if(u.length<=cupo){o[a]=u;break}}}return o}
@@ -13,7 +15,7 @@ async function pdf(ps,nt){const E=new TextEncoder(),parts=[],off=[];let len=0;co
   add("%PDF-1.4\n");const N=ps.length;obj(1,()=>add("<</Type/Catalog/Pages 2 0 R>>"));obj(2,()=>add(`<</Type/Pages/Count ${N}/Kids[${ps.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`));
   for(let i=0;i<N;i++){const a=3+i*3,w=1600,hh=Math.round(w*PH/PW),b=new Uint8Array(await(await blob(ps[i],nt,w,"image/jpeg")).arrayBuffer()),c="q 595 0 0 841.3 0 0 cm /I Do Q";obj(a,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 841.3]/Resources<</XObject<</I ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`));obj(a+1,()=>add(`<</Length ${c.length}>>stream\n${c}\nendstream`));obj(a+2,()=>{add(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${hh}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`);add(b);add("\nendstream")})}
   const x=len,n=off.length;add(`xref\n0 ${n}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:"application/pdf"})}
-async function exp(t,i){const n=cur,base=(n.title||"Nota").replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Nota";try{const ps=plist();if(!ps.length)return;if(t==="pdf")await dl.save({filename:base+".pdf",data:await pdf(ps,n)});else await dl.save({filename:`${base} ${i+1}.png`,data:await blob(ps[i],n,2000,"image/png")});shut()}catch(e){if(e?.code!=="cancelled")toast("No se pudo descargar el archivo.")}}
+async function exp(t,i){const n=cur,base=(n.title||"Nota").replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"Nota";try{const ps=plist();if(!ps.length)return;toast("Preparando la descarga…",20000);if(t==="pdf")await dl.save({filename:base+".pdf",data:await pdf(ps,n)});else await dl.save({filename:`${base} ${i+1}.png`,data:await blob(ps[i],n,2000,"image/png")});if(dlg.open)shut();if(!localOnly)TO.hidden=true}catch(e){TO.hidden=true;if(e?.code!=="cancelled")toast("No se pudo descargar el archivo.")}}
 
 /* ---------- fotos: se guardan aparte y la hoja solo lleva su referencia y sus esquinas ---------- */
 const okAsset=x=>typeof x==="string"&&/^[\w-]{6,80}$/.test(x);

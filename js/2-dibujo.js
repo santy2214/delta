@@ -20,6 +20,7 @@ const razon=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(
 const nitido=(x,bg,d,min)=>{for(let i=0,b=x;;i++){if(razon(b,bg)>=min||i>19)return b;b=mix(d?"#ffffff":"#17152a",x,(i+1)*.05)}};
 /* plantillas propias: una hoja base con lo que la persona dibujó, ya fijo */
 const plantIn=(id,d)=>({id,rev:d.rev,name:String(d.name||"Mi hoja").slice(0,40),base:HOJA[d.base]?d.base:"liso",items:decAll(d.s)});
+const plantOut=m=>({id:m.id,kind:"plantilla",name:m.name,base:m.base,s:m.items.map(enc),rev:m.rev});
 const plantDe=k=>typeof k==="string"&&k.startsWith("t:")?plant.get(k.slice(2)):null;
 const okHoja=k=>Object.hasOwn(HOJA,k||"")||!!plantDe(k);
 const hojaDe=(n,id)=>okHoja(n?.hojas?.[id])?n.hojas[id]:okHoja(n?.paper)?n.paper:"rayas";

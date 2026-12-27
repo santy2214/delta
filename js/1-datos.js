@@ -31,16 +31,24 @@ const DEF=[["Suma","mandarina","sol","suma"],["Labfarmacare","menta","cuadros","
 const defLogo=id=>DEF.find(d=>"a-"+d[0]===id)?.[3]||"";
 const lum=x=>{const v=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
 const onC=x=>1.05/(lum(x)+.05)>=(lum(x)+.05)/.0535?"#fff":"#0d0c14";
-const css=b=>{const c=COL[b.color]||COL.indigo,p=PAT[b.cover]||PAT.liso;return{"--c":c,"--nb":c,"--on":onC(c),"--c2":`color-mix(in srgb,${c} 80%,${lum(c)>.45?"#000":"#fff"})`,"--pt":p[1],"--ps":p[2]}};
+const css=b=>{const c=COL[b.color]||COL.indigo,p=PAT[b.cover]||PAT.liso;return{"--c":c,"--nb":c,"--on":onC(c),"--ct":tonoTx(c),"--c2":`color-mix(in srgb,${c} 80%,${lum(c)>.45?"#000":"#fff"})`,"--pt":p[1],"--ps":p[2]}};
+/* mismo tono de la tapa, tan oscuro como haga falta para leerse sobre blanco */
+const tonoTx=(m=>c=>m[c]||(m[c]=nitido(c,"#ffffff",false,4.5)))({});
 const paintNb=(e,b)=>{const v=css(b);for(const k in v)e.style.setProperty(k,v[k]);return e};
 const dark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches};
 const pal=(n,exp)=>{const t=n?.tono||"auto",c=TONO[t];if(!exp&&t==="noche")return{bg:"#1b1a22",ln:"#34323f",mg:"#7a3434",dt:"#4d4a5e",d:true};return!exp&&c?.[1]?{bg:c[1],ln:c[2],mg:"#eba0a0",dt:c[2],d:false}:{bg:"#ffffff",ln:"#d3d8ee",mg:"#f0a3a3",dt:"#b9c1e0",d:false}};
 const pd=()=>pal(cur).d;
 
 /* ---------- respaldo local de lo no sincronizado ---------- */
-const idb=(()=>{const P=new Promise((r,j)=>{try{const q=indexedDB.open("trazo",1);q.onupgradeneeded=()=>q.result.createObjectStore("out");q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}catch(e){j(e)}});P.catch(()=>{});
-const run=async(m,f)=>{try{const d=await P;return await new Promise((r,j)=>{const q=f(d.transaction("out",m).objectStore("out"));q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}catch{return undefined}};
-return{get:k=>run("readonly",s=>s.get(k)),put:(k,v)=>run("readwrite",s=>s.put(v,k)),del:k=>run("readwrite",s=>s.delete(k)),keys:()=>run("readonly",s=>s.getAllKeys())}})();
+/* Un guardado cuenta solo cuando la transacción termina: el aviso de «Guardado» espera esa confirmación. */
+const idb=(()=>{let P=null;const abre=()=>P||(P=new Promise((r,j)=>{try{const q=indexedDB.open("trazo",1);q.onupgradeneeded=()=>q.result.createObjectStore("out");q.onsuccess=()=>{const d=q.result;d.onclose=()=>P=null;d.onversionchange=()=>{d.close();P=null};r(d)};q.onerror=()=>j(q.error)}catch(e){j(e)}}).catch(e=>{P=null;throw e}));
+const una=async(m,f)=>{const d=await abre();return new Promise((r,j)=>{const t=d.transaction("out",m),q=f(t.objectStore("out"));t.oncomplete=()=>r(q.result);t.onabort=t.onerror=()=>j(t.error||q.error)})};
+const run=async(m,f)=>{try{return await una(m,f)}catch(e){if(e?.name!=="InvalidStateError")return undefined;P=null;try{return await una(m,f)}catch{return undefined}}};
+let van=0;const malas=new Map();
+const put=async(k,v)=>{van++;guardando();const ok=await run("readwrite",s=>s.put(v,k))!==undefined;van--;ok?malas.delete(k):malas.set(k,v);if(!van)guardado(!malas.size);return ok};
+/* lo que no se pudo guardar se reintenta mientras la app siga abierta */
+setInterval(()=>{if(!van)for(const[k,v]of[...malas])put(k,v)},8000);
+return{get:k=>run("readonly",s=>s.get(k)),put,del:k=>run("readwrite",s=>s.delete(k)),keys:()=>run("readonly",s=>s.getAllKeys())}})();
 
 /* ---------- codificación compacta de trazos ---------- */
 function enc(s){if(s.e)return s.e;const b=[];let lx=0,ly=0;const vi=n=>{n=n<0?-n*2-1:n*2;while(n>127){b.push(n&127|128);n=Math.floor(n/128)}b.push(n)};
@@ -71,10 +79,12 @@ function mergePages(n,r){n.pdel=[...new Set([...r.pdel,...n.pdel])];/* si aquí 
 const newPage=(id,note)=>({id,note,strokes:[],dead:new Set(),rev:null,confirmed:false,isNew:false,dirty:false,undo:[],redo:[],bmDirty:true});
 
 let fT,busy=false,failWait=0;
-let colL=null;const status=m=>{$("save").textContent=m};
+let colL=null,avisoG=false;const status=m=>{$("save").textContent=m};
+function guardando(){if(localOnly)status("Guardando…")}
+function guardado(ok){if(ok){avisoG=false;if(localOnly)status("Guardado en este dispositivo");return}status("No se pudo guardar");if(avisoG)return;avisoG=true;toast("La tablet no dejó guardar tus últimos cambios, quizá por falta de espacio. No cierres DELTA: haz un respaldo y libera espacio.",20000,typeof respaldoHacer==="function"?{t:"Guardar respaldo",f:respaldoHacer}:null)}
 function touchNote(n,...f){if(!f.length||f.some(k=>!MUDO.has(k)))n.updated=Date.now();if(!n.quiet&&f.some(k=>CONT.has(k))){n.cv=(n.cv||0)+1;if(!n.pend){n.pend=true;f.push("pend")}}n.patch=n.patch||new Set();for(const k of f)n.patch.add(k);n.patch.add("updated");idb.put("n:"+n.id,{isNew:!!n.isNew,patch:[...n.patch],note:noteOut(n)});plan()}
 function touchPage(p){p.dirty=true;p.loc=nid();idb.put("p:"+p.id,{note:p.note,s:p.strokes.map(enc),del:[...p.dead],isNew:p.isNew});const n=notes.get(p.note);if(n){n.cv=(n.cv||0)+1;if(tinta(p)||p.dead.size)n.pend=true;touchNote(n,...(n.pend?["pend","paper"]:[]))}plan()}
-function plan(ms=900){if(localOnly){status("Guardado en este dispositivo");return}status("Guardando…");clearTimeout(fT);fT=setTimeout(flush,ms)}
+function plan(ms=900){if(localOnly)return;status("Guardando…");clearTimeout(fT);fT=setTimeout(flush,ms)}
 async function flush(){
   if(!colN||busy)return;busy=true;let bad=null,wait=false;
   try{
