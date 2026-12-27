@@ -22,16 +22,16 @@ const empty=t=>h("div",{className:"empty"},h("p",{},t));
 function drawLib(){
   syncUI();  const bs=live(),ready=gotRemote||localOnly;$("cantos").replaceChildren(...bs.map(b=>h("i",{style:"background:"+(COL[b.color]||COL.indigo)})));
   const inB=view&&(view==="papelera"||books.get(view)&&!books.get(view).hidden);if(!inB)view=null;$("home").hidden=!!view;$("nbv").hidden=!view;
-  if(view){const tr=view==="papelera",b=tr?{color:"carbon",cover:"liso"}:books.get(view);paintNb($("nbv"),b);$("nbname").textContent=tr?"Papelera":b.name;$("nblogo").replaceChildren(...[logoEl(b.logo)].filter(Boolean));$("nblogo").hidden=!b.logo;$("nbnew").hidden=$("nbedit").hidden=tr;
+  if(view){const tr=view==="papelera",b=tr?{color:"carbon",cover:"liso"}:books.get(view);paintNb($("nbv"),b);$("nbname").textContent=tr?"Papelera":b.name;$("nblogo").replaceChildren(...[logoEl(b.logo)].filter(Boolean));$("nblogo").hidden=!b.logo;$("nbnew").hidden=$("nbedit").hidden=$("nbdel").hidden=tr;
     const l=[...notes.values()].filter(n=>tr?n.trash:!n.trash&&bookOf(n).id===b.id).sort(byDate);
     $("grid").replaceChildren(...(l.length?list(l):[empty(!ready?"Abriendo tus notas…":tr?"No hay nada aquí. Lo que borres se puede recuperar desde la papelera.":"Este cuaderno está en blanco. Toca Nueva nota para escribir la primera página.")]));return}
-  $("libmsg").textContent=localOnly?"Sin conexión con tu cuenta: lo que escribas queda solo en este dispositivo.":ready?"":"Abriendo tus cuadernos…";$("libmsg").hidden=ready&&!localOnly;
+  $("libmsg").textContent=ready?"":"Abriendo tus cuadernos…";$("libmsg").hidden=ready;
   const l=shown(),q=!!query.trim(),N=new Map();for(const n of notes.values())if(!n.trash){const k=bookOf(n)?.id;N.set(k,(N.get(k)||0)+1)}
   $("shelfbox").hidden=q;$("shelf").replaceChildren(...bs.map(b=>cover(b,count(N.get(b.id)||0),()=>go(b.id))),h("button",{className:"mas",onclick:()=>bookDlg()},ico("M12 5v14M5 12h14"),"Nuevo cuaderno"));
   $("rech").textContent=q?`${count(l.length)} con «${query.trim()}»`:"Recientes";
   $("recent").replaceChildren(...(l.length?q?list(l,true):l.slice(0,6).map(n=>sheet(n,true)):ready?[empty(q?"La búsqueda lee los títulos y el texto de las notas que ya convertiste.":"Abre un cuaderno o toca Nueva nota. El lápiz escribe y el dedo mueve la página.")]:[]))}
 function go(v){view=v;limit=60;if(v&&v!=="papelera")ls.set("nb",v);drawLib();scrollTo(0,0)}
-$("nbback").onclick=()=>go(null);$("trashb").onclick=()=>go("papelera");$("nbedit").onclick=()=>bookDlg(books.get(view));
+$("nbback").onclick=()=>go(null);$("trashb").onclick=()=>go("papelera");$("nbedit").onclick=()=>bookDlg(books.get(view));$("nbdel").onclick=()=>{const b=books.get(view);if(!b)return;if(live().length<2)toast("Necesitas al menos un cuaderno.");else delBook(b)};
 let qT;$("q").oninput=e=>{query=e.target.value;limit=60;clearTimeout(qT);qT=setTimeout(drawLib,120)};
 
 function bookDlg(b){const used=new Set(live().map(x=>x.color)),d=b?{...b}:{id:nid(),name:"",color:Object.keys(COL).find(c=>!used.has(c))||"uva",cover:"rayas",logo:"",area:"Personal",hidden:false,created:Date.now()};

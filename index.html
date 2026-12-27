@@ -65,7 +65,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div id="home"><div class="w top"><h1><img id="mark" alt="" width="44" height="44" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22116%22%20fill=%22%23E8553D%22/%3E%3Cg%20transform=%22translate%28106%20106%29%20scale%282.5%29%22%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%2212%22%3E%3Cpath%20d=%22M52%2092H94%22%20stroke=%22%231B1B1F%22/%3E%3Cpath%20d=%22M26%2092L60%2026L94%2092%22%20stroke=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">DELTA</h1><input id="q" type="search" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas"><button id="askall" class="sec">Preguntar a Claude</button><button id="pdfb" class="sec" hidden>Abrir PDF</button><button id="new" class="pri">Nueva nota</button></div>
 <main class="w"><div><p id="libmsg" class="mut sm" role="status" style="margin:0 0 10px">Abriendo tus cuadernos…</p><div id="shelfbox"><h2>Cuadernos</h2><div id="shelf"></div></div><div class="row wrap" style="justify-content:space-between;margin-bottom:14px"><h2 id="rech" style="margin:0">Recientes</h2><button id="nsync" hidden>Notion al día</button></div><div id="recent" class="sheets"></div><p style="margin:28px 0 0"><button id="trashb" class="mut" style="padding:0">Papelera</button></p></div>
 <aside><h2>Próximos 7 días</h2><div id="agenda"></div><h2 style="margin-top:32px">Resumen semanal</h2><div id="semana"></div></aside></main></div>
-<div id="nbv" hidden><div id="nbhead"><div class="w"><div class="in"><button id="nbback" style="padding:0 12px 0 0;display:flex;gap:6px;align-items:center"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg>Cuadernos</button><div class="nm"><div id="nblogo"></div><h1 id="nbname"></h1></div><div class="row wrap"><button id="nbnew" class="pri">Nueva nota</button><button id="nbedit" class="sec">Editar cuaderno</button></div></div></div></div><div class="w" style="padding-block:24px 60px"><div id="grid" class="sheets"></div></div></div>
+<div id="nbv" hidden><div id="nbhead"><div class="w"><div class="in"><button id="nbback" style="padding:0 12px 0 0;display:flex;gap:6px;align-items:center"><svg class="i"><path d="M15 5l-7 7 7 7"/></svg>Cuadernos</button><div class="nm"><div id="nblogo"></div><h1 id="nbname"></h1></div><div class="row wrap"><button id="nbnew" class="pri">Nueva nota</button><button id="nbdel" class="sec dan">Borrar cuaderno</button><button id="nbedit" class="sec">Editar cuaderno</button></div></div></div></div><div class="w" style="padding-block:24px 60px"><div id="grid" class="sheets"></div></div></div>
 </section>
 
 <style>
@@ -117,7 +117,11 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;paddi
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);z-index:20;font-weight:500;display:flex;align-items:center;gap:12px}#toast[hidden]{display:none}#toast button{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:32px}
 </style>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));try{navigator.storage?.persist?.()}catch{}</script>
+<script>if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+/* cuando una versión nueva toma el control, recarga una vez (sin interrumpir si estás escribiendo) */
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;const go=()=>{const ed=document.getElementById("ed");if(ed&&!ed.hidden)return setTimeout(go,3000);location.reload()};go()});
+addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+try{navigator.storage?.persist?.()}catch{}</script>
 <script src="js/1-datos.js"></script>
 <script src="js/2-dibujo.js"></script>
 <script src="js/3-editor.js"></script>
