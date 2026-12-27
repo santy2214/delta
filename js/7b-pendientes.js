@@ -14,7 +14,7 @@ const ctr=s=>[(s.b[0]+s.b[2])/2,(s.b[1]+s.b[3])/2];
 function filas(p){const o=[];for(let i=0;i<PR.n;i++){const y=PR.y0+i*PR.dy,t=[],c=[];
   for(const s of p.strokes){if(s.t==="b"||s.t==="i")continue;const[x,yy]=ctr(s);if(yy<y-34||yy>y+22)continue;if(x>=80&&x<=136)c.push(s);else if(x>136&&x<=960)t.push(s)}
   if(t.some(s=>ctr(s)[0]<=790))o.push({i,y,t,c,hecho:c.length>0})}return o}
-let pT=0,pSig="",pRun=0,pVer=ls.get("pendHechos",false),pData=[];
+let pT=0,pSig=null,pRun=0,pVer=ls.get("pendHechos",false),pData=[];
 const pendSoon=()=>{clearTimeout(pT);pT=setTimeout(pendCalc,350)};
 async function pendCalc(){if(view)return;const run=++pRun,out=[];
   const sig=[...notes.values()].filter(n=>!n.trash).map(n=>n.id+n.updated+(n.cv||0)+n.pages.length+(n.paper||"")+JSON.stringify(n.hojas||{})).join("|")+[...plant.keys()].join();
@@ -25,14 +25,32 @@ async function pendCalc(){if(view)return;const run=++pRun,out=[];
   if(run!==pRun)return;pSig=sig;pData=out;pendUI()}
 function pendCaja(it){const c=h("canvas",{"aria-hidden":"true"});c.width=820;c.height=62;const g=c.getContext("2d");g.translate(-140,-(it.y-44));for(const s of it.t)stroke(g,s,dark());return c}
 async function pendMarca(it){const p=it.p;if(it.hecho)commit(p,[],it.c,false);else commit(p,[box({id:nid(),t:"p",c:0,w:3,p:[100,it.y-12,.5,110,it.y-2,.5,128,it.y-26,.5]})],[],false);pendCalc.fuerza=true;pSig="";await pendCalc()}
-function pendUI(){const ab=pData.filter(x=>!x.hecho),hc=pData.filter(x=>x.hecho),L=pVer?pData:ab;
-  PEND.hidden=!!view;
-  const cab=h("div",{className:"ph"},h("h2",{},pData.length?`Pendientes (${ab.length})`:"Pendientes"),hc.length?h("button",{className:"sec",type:"button",onclick:()=>{pVer=!pVer;ls.set("pendHechos",pVer);pendUI()}},pVer?"Ocultar hechos":`Ver hechos (${hc.length})`):null);
-  if(!pData.length){PEND.replaceChildren(cab,h("p",{className:"mut sm",style:"margin:0"},"Cambia una hoja a «Pendientes» en Diseño de la hoja. Lo que escribas en sus filas aparece aquí, ordenado por cuaderno."));return}
-  if(!L.length){PEND.replaceChildren(cab,h("p",{className:"mut sm",style:"margin:0"},"No te queda nada pendiente."));return}
-  const por=new Map();for(const x of L){if(!por.has(x.b.id))por.set(x.b.id,[]);por.get(x.b.id).push(x)}
-  const kids=[cab];for(const b of live()){const l=por.get(b.id);if(!l)continue;l.sort((a,c)=>a.n.created-c.n.created||a.pi-c.pi||a.i-c.i);
+/* lista propia (texto) y textos pasados a mano; viven en este dispositivo */
+let pLista=ls.get("pendLista",[]),pTxt=ls.get("pendTxt",{}),pNb=ls.get("pendNb",null);
+const guardaL=()=>{ls.set("pendLista",pLista);pendUI()},guardaT=()=>{ls.set("pendTxt",pTxt);pendUI()};
+const claveF=it=>it.p.id+":"+it.i;
+function pendForm(){const bs=live(),sel=h("select",{"aria-label":"Cuaderno",id:"pnb"},...bs.map(b=>h("option",{value:b.id,selected:b.id===(pNb&&books.get(pNb)&&!books.get(pNb).hidden?pNb:bs[0]?.id)},b.name))),
+  inp=h("input",{type:"text",id:"pnew",placeholder:"Nueva tarea",maxLength:200,"aria-label":"Nueva tarea",style:"flex:1;min-width:180px"});
+  const add=()=>{const t=inp.value.trim();if(!t)return;pNb=sel.value;ls.set("pendNb",pNb);pLista.push({id:nid(),t,nb:pNb,done:false,c:Date.now()});guardaL();$("pnew")?.focus()};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
+  return h("div",{className:"row wrap",style:"gap:8px;margin:0 0 6px;align-items:center"},inp,sel,h("button",{className:"pri",type:"button",onclick:add},"Añadir"))}
+function pendUI(){PEND.hidden=!!view;if(view)return;
+  const hecho=x=>x.hecho!==undefined?x.hecho:x.done,H=pData.map(x=>({k:"m",x,b:x.b,c:x.n.created*1e3+x.pi*30+x.i})),
+    T=pLista.map(x=>{const b=books.get(x.nb)&&!books.get(x.nb).hidden?books.get(x.nb):live()[0];return{k:"t",x,b,c:x.c}}),
+    all=[...T,...H],ab=all.filter(z=>!hecho(z.x)),hc=all.filter(z=>hecho(z.x)),L=pVer?all:ab;
+  const cab=h("div",{className:"ph"},h("h2",{},all.length?`Pendientes (${ab.length})`:"Pendientes"),hc.length?h("button",{className:"sec",type:"button",onclick:()=>{pVer=!pVer;ls.set("pendHechos",pVer);pendUI()}},pVer?"Ocultar hechos":`Ver hechos (${hc.length})`):null);
+  const kids=[cab,pendForm()];
+  if(!all.length)kids.push(h("p",{className:"mut sm",style:"margin:0"},"Escribe una tarea arriba, o cambia una hoja a «Pendientes» y lo que escribas en sus filas aparece aquí, ordenado por cuaderno."));
+  else if(!L.length)kids.push(h("p",{className:"mut sm",style:"margin:0"},"No te queda nada pendiente."));
+  const por=new Map();for(const z of L){if(!z.b)continue;if(!por.has(z.b.id))por.set(z.b.id,[]);por.get(z.b.id).push(z)}
+  for(const b of live()){const l=por.get(b.id);if(!l)continue;l.sort((a,c)=>(a.k===c.k?0:a.k==="t"?-1:1)||a.c-c.c);
     kids.push(h("div",{className:"pb"},h("i",{style:"background:"+(COL[b.color]||COL.indigo)}),b.name));
-    for(const it of l)kids.push(h("div",{className:"pt"+(it.hecho?" done":"")},h("button",{className:"pk",type:"button","aria-pressed":String(it.hecho),"aria-label":it.hecho?"Marcar como pendiente":"Marcar como hecho",onclick:()=>pendMarca(it)},h("span",{},it.hecho?"✓":"")),h("button",{className:"pv",type:"button",onclick:()=>openNote(it.n.id)},pendCaja(it),h("span",{className:"mut sm"},(it.n.title||"Sin título")+" · página "+(it.pi+1)))))}
+    for(const z of l){const x=z.x,d=hecho(x);
+      if(z.k==="t"){kids.push(h("div",{className:"pt"+(d?" done":"")},h("button",{className:"pk",type:"button","aria-pressed":String(d),"aria-label":d?"Marcar como pendiente":"Marcar como hecho",onclick:()=>{x.done=!x.done;guardaL()}},h("span",{},d?"✓":"")),
+        h("div",{className:"row",style:"gap:8px;justify-content:space-between"},h("span",{style:d?"text-decoration:line-through;opacity:.55":""},x.t),h("button",{className:"sec",type:"button","aria-label":"Quitar «"+x.t+"»",onclick:()=>{pLista=pLista.filter(y=>y!==x);guardaL()}},"Quitar"))))}
+      else{const key=claveF(x),txt=pTxt[key];
+        const lab=txt?h("div",{className:"row",style:"gap:8px;justify-content:space-between"},h("button",{className:"pv",type:"button",onclick:()=>openNote(x.n.id)},h("span",{style:d?"text-decoration:line-through;opacity:.55":""},txt),h("span",{className:"mut sm"},(x.n.title||"Sin título")+" · página "+(x.pi+1))),h("button",{className:"sec",type:"button",onclick:()=>{delete pTxt[key];guardaT()}},"Ver letra"))
+          :h("div",{},h("button",{className:"pv",type:"button",onclick:()=>openNote(x.n.id)},pendCaja(x),h("span",{className:"mut sm"},(x.n.title||"Sin título")+" · página "+(x.pi+1))),h("button",{className:"sec",type:"button",style:"margin-top:4px",onclick:e=>{const r=e.currentTarget.parentElement,i=h("input",{type:"text",maxLength:200,placeholder:"Escribe lo que dice",style:"flex:1;min-width:160px"}),ok=()=>{const t=i.value.trim();if(t){pTxt[key]=t;guardaT()}};i.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();ok()}};r.replaceChildren(h("div",{className:"row",style:"gap:8px"},i,h("button",{className:"pri",type:"button",onclick:ok},"Guardar")));i.focus()}},"Pasar a texto"));
+        kids.push(h("div",{className:"pt"+(d?" done":"")},h("button",{className:"pk",type:"button","aria-pressed":String(d),"aria-label":d?"Marcar como pendiente":"Marcar como hecho",onclick:()=>pendMarca(x)},h("span",{},d?"✓":"")),lab))}}}
   PEND.replaceChildren(...kids)}
 const _drawLib=drawLib;drawLib=function(){_drawLib();pendSoon()};
