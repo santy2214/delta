@@ -4,8 +4,8 @@
 <meta name="claude:search" content="Handwriting notes app (cuadernos para escribir a mano) in Spanish. A shelf of coloured notebooks with patterned covers and logos; write inside with a pen or stylus on ruled, grid, dotted or blank paper in several tones, turn handwriting into text with Claude, and send notes and tasks to Notion and events to Google Calendar. Each notebook tints its own pages. Similar to a digital notebook, ink notes, note-taking tablet app.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22116%22%20fill=%22%23E8553D%22/%3E%3Cg%20transform=%22translate%28106%20106%29%20scale%282.5%29%22%20fill=%22none%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20stroke-width=%2212%22%3E%3Cpath%20d=%22M52%2092H94%22%20stroke=%22%231B1B1F%22/%3E%3Cpath%20d=%22M26%2092L60%2026L94%2092%22%20stroke=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icono.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#E8553D">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#131218);--ink:light-dark(#17152a,#f1effa);--mut:light-dark(#5e5a75,#aca8c4);--line:light-dark(#dfdce9,#35323f);--soft:light-dark(#f4f2fa,#1e1c26);--card:light-dark(#fff,#1e1c26);--red:light-dark(#c3222b,#ff8a8a);--nb:#3a4fd8;--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -116,6 +116,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;paddi
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);z-index:20;font-weight:500;display:flex;align-items:center;gap:12px}#toast[hidden]{display:none}#toast button{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0 6px;min-height:32px}
 </style>
+<link rel="stylesheet" href="hig.css">
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>if("serviceWorker"in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
 /* cuando una versión nueva toma el control, recarga una vez (sin interrumpir si estás escribiendo) */

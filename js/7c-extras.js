@@ -63,9 +63,12 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
       for(const k in d.ls||{})if(k.startsWith("trazo."))try{localStorage.setItem(k,d.ls[k])}catch{}
       location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
 const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
+const APP_V="v9";
+/* borra solo la copia guardada de la app (no tus notas) y la baja de nuevo */
+async function actualizaApp(){try{const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)throw 0}catch{toast("Sin internet: no se puede actualizar ahora. Tus notas siguen intactas.",6000);return}toast("Actualizando…",4000);try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}location.reload()}
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
   RESP.replaceChildren(h("h2",{},"Respaldo"),h("p",{className:"mut sm",style:"margin:0 0 10px"},at?`Último respaldo: ${new Date(at).toLocaleDateString("es-CO",{day:"numeric",month:"long"})}${dias>0?` (hace ${dias} días)`:" (hoy)"}.`:"Aún no has hecho ningún respaldo. Tus notas solo están en esta tablet."),
-    h("div",{className:"row wrap",style:"gap:8px"},h("button",{className:"pri",type:"button",onclick:respaldoHacer},"Guardar respaldo"),h("button",{className:"sec",type:"button",onclick:()=>fileR.click()},"Restaurar desde archivo"),fileR))}
+    h("div",{className:"row wrap",style:"gap:8px"},h("button",{className:"pri",type:"button",onclick:respaldoHacer},"Guardar respaldo"),h("button",{className:"sec",type:"button",onclick:()=>fileR.click()},"Restaurar desde archivo"),fileR),h("p",{className:"mut sm",style:"margin:14px 0 6px"},`Versión de la app: ${APP_V}`),h("button",{className:"sec",type:"button",onclick:actualizaApp},"Buscar actualización"))}
 /* aviso automático: al abrir la app, si pasaron más de 7 días (o nunca se hizo) y hay notas; un toque abre el menú de compartir */
 let autoBusy=false;
 async function respaldoAuto(){if(autoBusy||document.hidden||!notes.size)return;const at=ls.get("respaldoAt",0);if(Date.now()-at<=7*864e5)return;autoBusy=true;try{const r=await respaldoArchivo();toast(at?"Hace más de una semana que no guardas un respaldo.":"Aún no tienes ningún respaldo de tus notas.",120000,{t:"Guardar en Drive",f:()=>respaldoEnvia(r)})}finally{autoBusy=false}}
