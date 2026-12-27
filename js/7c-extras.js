@@ -34,7 +34,7 @@ async function revision(){const des=Date.now()-7*864e5,l=[...notes.values()].fil
   for(const n of l){R.append(h("h3",{style:"margin:14px 0 0"},(n.title||"Sin título")+" · "+fdate(n.created)));
     for(const id of n.pages){const p=await loadPage(id,n.id,false);if(!R.isConnected)return;if(n.pages.length>1&&!tinta(p))continue;try{await listas(p,n)}catch{}
       const c=h("canvas",{width:600,height:Math.round(PH*.6),"aria-label":"Página de "+(n.title||"entrada")}),g=c.getContext("2d");g.scale(.6,.6);drawPage(g,p,n);R.append(c)}}
-  R.append(h("h3",{style:"margin:10px 0 4px"},"Tres patrones que veo"),inp("Patrón 1",()=>v.p[0],t=>v.p[0]=t),inp("Patrón 2",()=>v.p[1],t=>v.p[1]=t),inp("Patrón 3",()=>v.p[2],t=>v.p[2]=t),
+  R.append(h("p",{className:"mut",hidden:!balLinea()},balLinea()),h("h3",{style:"margin:10px 0 4px"},"Tres patrones que veo"),inp("Patrón 1",()=>v.p[0],t=>v.p[0]=t),inp("Patrón 2",()=>v.p[1],t=>v.p[1]=t),inp("Patrón 3",()=>v.p[2],t=>v.p[2]=t),
     h("h3",{style:"margin:14px 0 4px"},"Un cambio para la próxima semana"),inp("Un solo cambio, concreto",()=>v.c,t=>v.c=t),
     h("p",{className:"mut sm"},"Se guarda mientras escribes."),h("button",{className:"pri",type:"button",onclick:cierra},"Listo"))}
 const NR=h("button",{id:"nbrev",className:"sec",type:"button",hidden:true,onclick:revision},"Revisar la semana");$("nbedit").before(NR);
@@ -72,13 +72,15 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
       for(const x of d.plantillas){const{id,...o}=x;await idb.put("t:"+id,o)}
       if(!ok){toast("No cupo todo el respaldo en esta tablet. Libera espacio e inténtalo otra vez.",12000);return}
       /* listas y fechas: se suman a lo que ya hay aquí en vez de reemplazarlo */
-      for(const k in d.ls||{})if(k.startsWith("trazo.")&&typeof d.ls[k]==="string"){const c=k.slice(6);let v;try{v=JSON.parse(d.ls[k])}catch{continue}
+      for(const k in d.ls||{})if(k.startsWith("trazo.")&&typeof d.ls[k]==="string"){const c=k.slice(6);if(c==="foco")continue;let v;try{v=JSON.parse(d.ls[k])}catch{continue}
         if(c==="pendLista"){if(!Array.isArray(v))continue;const m=new Map(v.filter(x=>x?.id).map(x=>[x.id,x]));for(const x of pLista)m.set(x.id,x);v=[...m.values()]}
-        else if(["pendTxt","repaso","revision"].includes(c)){if(!v||typeof v!=="object")continue;v={...v,...ls.get(c,{})}}
+        else if(c==="bloques"||c==="extras"){if(!Array.isArray(v))continue;const m=new Map(v.filter(x=>x?.id).map(x=>[x.id,x]));for(const x of ls.get(c,[]))m.set(x.id,x);v=[...m.values()]}
+        else if(c==="hoy"){if(!isD(v?.d)||!Array.isArray(v.t)||!Array.isArray(v.ayer)||ls.get("hoy",{t:[]}).t.length)continue}
+        else if(["pendTxt","repaso","revision","apl","fch","metas","suelta","fnota","pos"].includes(c)){if(!v||typeof v!=="object")continue;v={...v,...ls.get(c,{})}}
         ls.set(c,v)}
       location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
 const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
-const APP_V="v16";$("ver").textContent=APP_V;
+const APP_V="v17";$("ver").textContent=APP_V;
 /* borra solo la copia guardada de la app (no tus notas) y la baja de nuevo */
 async function actualizaApp(){try{const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)throw 0}catch{toast("Sin internet: no se puede actualizar ahora. Tus notas siguen intactas.",6000);return}toast("Actualizando…",4000);try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}try{await fetch("index.html",{cache:"reload"})}catch{}location.reload()}
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
@@ -86,7 +88,7 @@ function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt"
     h("div",{className:"row wrap",style:"gap:8px"},h("button",{className:"pri",type:"button",onclick:respaldoHacer},"Guardar respaldo"),h("button",{className:"sec",type:"button",onclick:()=>fileR.click()},"Restaurar desde archivo"),fileR),h("p",{className:"mut sm",style:"margin:14px 0 6px"},`Versión de la app: ${APP_V}`),h("button",{className:"sec",type:"button",onclick:actualizaApp},"Buscar actualización"))}
 /* aviso automático: al abrir la app, si pasaron más de 7 días (o nunca se hizo) y hay notas; un toque abre el menú de compartir */
 let autoBusy=false;
-async function respaldoAuto(){if(autoBusy||document.hidden||!notes.size)return;/* nunca encima de una hoja ni de una ventana abierta */if(cur||dlg.open){clearTimeout(respaldoAuto.t);respaldoAuto.t=setTimeout(respaldoAuto,60000);return}const at=ls.get("respaldoAt",0);if(Date.now()-at<=7*864e5)return;autoBusy=true;try{toast(at?"Hace más de una semana que no guardas un respaldo.":"Aún no tienes ningún respaldo de tus notas.",12000,{t:"Guardar respaldo",f:respaldoHacer})}finally{autoBusy=false}}
+async function respaldoAuto(){if(autoBusy||document.hidden||!notes.size)return;/* nunca encima de una hoja ni de una ventana abierta */if(cur||dlg.open||FOCO){clearTimeout(respaldoAuto.t);respaldoAuto.t=setTimeout(respaldoAuto,60000);return}const at=ls.get("respaldoAt",0);if(Date.now()-at<=7*864e5)return;autoBusy=true;try{toast(at?"Hace más de una semana que no guardas un respaldo.":"Aún no tienes ningún respaldo de tus notas.",12000,{t:"Guardar respaldo",f:respaldoHacer})}finally{autoBusy=false}}
 setTimeout(respaldoAuto,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(respaldoAuto,3000)});
 
 const _drawLib2=drawLib;drawLib=function(){_drawLib2();NR.hidden=view!=="a-Diario";repUI();respUI()};

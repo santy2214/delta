@@ -40,7 +40,7 @@ function pendForm(){const bs=live(),sel=h("select",{"aria-label":"Cuaderno",id:"
   inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
   return h("div",{className:"row wrap",style:"gap:8px;margin:0 0 6px;align-items:center"},inp,sel,h("button",{className:"pri",type:"button",onclick:add},"Añadir"))}
 function pendUI(){PEND.hidden=!!view;if(view)return;
-  const hecho=x=>x.hecho!==undefined?x.hecho:x.done,H=pData.map(x=>({k:"m",x,b:x.b,c:x.n.created*1e3+x.pi*30+x.i})),
+  const hecho=x=>x.hecho!==undefined?x.hecho:x.done,H=pData.filter(x=>!esSuelta(x)).map(x=>({k:"m",x,b:x.b,c:x.n.created*1e3+x.pi*30+x.i})),
     T=pLista.map(x=>{const b=books.get(x.nb)&&!books.get(x.nb).hidden?books.get(x.nb):live()[0];return{k:"t",x,b,c:x.c}}),
     all=[...T,...H],ab=all.filter(z=>!hecho(z.x)),hc=all.filter(z=>hecho(z.x)),L=pVer?all:ab;
   const cab=h("div",{className:"ph"},h("h2",{},all.length?`Pendientes (${ab.length})`:"Pendientes"),hc.length?h("button",{className:"sec",type:"button",onclick:()=>{pVer=!pVer;ls.set("pendHechos",pVer);pendUI()}},pVer?"Ocultar hechos":`Ver hechos (${hc.length})`):null);
