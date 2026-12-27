@@ -1,0 +1,4 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actualizando DELTA</title>
+<body style="font:18px/1.4 system-ui;padding:32px;background:#f2f2f7;color:#000"><h2>Actualizando DELTA…</h2><p id="m">Borrando la copia vieja de la app. Tus notas no se tocan.</p>
+<script>(async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+document.getElementById("m").textContent="Listo. Abriendo la versión nueva…";setTimeout(()=>location.replace("./?v="+Date.now()),700)})()</script></body></html>
