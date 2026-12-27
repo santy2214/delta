@@ -40,12 +40,12 @@ async function revision(){const des=Date.now()-7*864e5,l=[...notes.values()].fil
 const NR=h("button",{id:"nbrev",className:"sec",type:"button",hidden:true,onclick:revision},"Revisar la semana");$("nbedit").before(NR);
 
 /* ---------- respaldo y restauración ---------- */
-async function respaldoHacer(){toast("Preparando el respaldo…",3000);const notas=[],pags=[];
+async function respaldoHacer(auto){if(!auto)toast("Preparando el respaldo…",3000);const notas=[],pags=[];
   for(const n of notes.values()){notas.push({id:n.id,...noteOut(n)});for(const id of n.pages){const p=await loadPage(id,n.id,false);pags.push({id,note:n.id,s:p.strokes.map(enc),del:[...p.dead]})}}
   const lsx={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("trazo."))lsx[k]=localStorage.getItem(k)}
   const data={delta:1,at:Date.now(),notas,pags,cuadernos:[...books.values()].map(b=>({id:b.id,...bookOut(b)})),ls:lsx},
     blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=h("a",{href:URL.createObjectURL(blob),download:`DELTA-respaldo-${ymd()}.json`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  ls.set("respaldoAt",Date.now());drawLib();toast(`Respaldo guardado: ${notas.length} notas. Búscalo en Descargas y cópialo a un lugar seguro.`,9000)}
+  ls.set("respaldoAt",Date.now());drawLib();toast(`${auto?"Respaldo automático":"Respaldo"} guardado: ${notas.length} notas. Búscalo en Descargas y cópialo a un lugar seguro.`,10000)}
 function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch{toast("Ese archivo no es un respaldo de DELTA.",7000);return}
   if(d?.delta!==1||!Array.isArray(d.notas)||!Array.isArray(d.pags)){toast("Ese archivo no es un respaldo de DELTA.",7000);return}
   open("Restaurar respaldo",h("p",{},`Respaldo del ${new Date(d.at).toLocaleString("es-CO",{dateStyle:"long",timeStyle:"short"})}: ${d.notas.length} notas y ${d.pags.length} páginas.`),h("p",{className:"mut sm"},"Las notas con el mismo código se reemplazan por las del respaldo. Las demás se conservan."),
@@ -59,6 +59,9 @@ const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,o
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
   RESP.replaceChildren(h("h2",{},"Respaldo"),h("p",{className:"mut sm",style:"margin:0 0 10px"},at?`Último respaldo: ${new Date(at).toLocaleDateString("es-CO",{day:"numeric",month:"long"})}${dias>0?` (hace ${dias} días)`:" (hoy)"}.`:"Aún no has hecho ningún respaldo. Tus notas solo están en esta tablet."),
     h("div",{className:"row wrap",style:"gap:8px"},h("button",{className:"pri",type:"button",onclick:respaldoHacer},"Guardar respaldo"),h("button",{className:"sec",type:"button",onclick:()=>fileR.click()},"Restaurar desde archivo"),fileR))}
-setTimeout(()=>{const at=ls.get("respaldoAt",0);if(notes.size&&Date.now()-at>7*864e5&&!view)toast(at?"Hace más de una semana que no guardas un respaldo.":"Aún no tienes ningún respaldo de tus notas.",12000,{t:"Guardar ahora",f:respaldoHacer})},6000);
+/* respaldo automático: al abrir la app, si pasaron más de 7 días (o nunca se hizo) y hay notas */
+let autoBusy=false;
+async function respaldoAuto(){if(autoBusy||document.hidden||!notes.size)return;const at=ls.get("respaldoAt",0);if(Date.now()-at<=7*864e5)return;autoBusy=true;try{await respaldoHacer(true)}finally{autoBusy=false}}
+setTimeout(respaldoAuto,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(respaldoAuto,3000)});
 
 const _drawLib2=drawLib;drawLib=function(){_drawLib2();NR.hidden=view!=="a-Diario";repUI();respUI()};
