@@ -3,10 +3,10 @@
    Principios: claridad, deferencia al contenido, profundidad. Tipografía del sistema,
    colores semánticos, listas agrupadas, barras translúcidas, objetivos táctiles de 44 pt. */
 :root{
-  --tint:light-dark(#2b7a6b,#7fcfba);--ton:light-dark(#fff,#0c2a23);--tint-bg:color-mix(in srgb,var(--tint) 12%,transparent);
-  --bg:light-dark(#f7f5f0,#141413);--card:light-dark(#fffefb,#1f1e1c);--soft:light-dark(#ece9e1,#2c2b28);
-  --ink:light-dark(#26231f,#f3f1ea);--mut:light-dark(#6d675d,#a29d92);--line:light-dark(#ddd8cd,#3a3834);--red:light-dark(#d70015,#ff453a);
-  --mat:light-dark(rgb(249 249 249/.82),rgb(30 30 30/.78));
+  --tint:light-dark(#17594c,#93e0cb);--ton:light-dark(#fff,#0a231d);--tint-bg:color-mix(in srgb,var(--tint) 12%,transparent);
+  --bg:light-dark(#f3f0e9,#111110);--card:light-dark(#fff,#201f1d);--soft:light-dark(#fff,#2a2926);--edge:light-dark(#857d6e,#8f897c);
+  --ink:light-dark(#171512,#faf8f2);--mut:light-dark(#4d483f,#cbc6ba);--line:light-dark(#c4bcac,#54514a);--red:light-dark(#b00012,#ff8f87);
+  --mat:light-dark(rgb(255 255 255/.97),rgb(34 33 31/.97));
   --r:12px;--r-lg:16px;--ease:cubic-bezier(.32,.72,0,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 body{font:17px/1.45 Nunito,system-ui,-apple-system,"Roboto",sans-serif;letter-spacing:0;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-inline:var(--sal) var(--sar)}
@@ -55,17 +55,17 @@ input[type=search]{background-color:var(--soft)}
 #nbhead{background-image:none;background-color:var(--nb);position:sticky;top:0;z-index:5}
 #nbhead .w{padding-block:calc(8px + var(--sat)) 20px}
 #nbhead .in{background:none;padding:0;width:auto;border-radius:0}
-#nbback{color:var(--on);font-size:17px;font-weight:500;padding:0 8px 0 0!important;min-height:44px;margin-left:-6px;opacity:.95}
+#nbback{color:var(--on);font-size:17px;font-weight:600;padding:0 8px 0 0!important;min-height:44px;margin-left:-6px}
 #nbhead h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.01em;margin:2px 0 14px}
 #nbhead .pri{background:var(--on);color:var(--nb)}
-#nbhead .sec,#nbhead .sec.dan{background:color-mix(in srgb,var(--on) 22%,transparent);color:var(--on)}
+#nbhead .sec,#nbhead .sec.dan{background:none;box-shadow:inset 0 0 0 2px var(--on);color:var(--on)}
 #nblogo{width:60px;height:60px;border-radius:14px}
 
 /* Editor: barra superior y de herramientas como materiales */
 #ed{background:color-mix(in srgb,var(--nb) 12%,light-dark(#f2f2f7,#000))}
 #ed header{padding:calc(4px + var(--sat)) calc(10px + var(--sar)) 6px calc(10px + var(--sal))}
 #ed header .pri{background:var(--on);color:var(--nb);border-radius:20px;min-height:36px;padding:0 14px}
-#where{border:0;background:color-mix(in srgb,var(--on) 22%,transparent);border-radius:18px}
+#where{border:2px solid var(--on);background:none;border-radius:18px}
 #title{font-size:19px;font-weight:600}
 #tools{background:var(--mat);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border-radius:22px;box-shadow:0 0 0 .5px var(--line),0 8px 24px -8px #0004;padding:5px 8px;margin-top:10px}
 #tools button{border-radius:12px;color:var(--tint)}
@@ -97,3 +97,20 @@ legend{color:var(--mut);font-size:13px;font-weight:600;text-transform:uppercase;
 @media(max-width:480px){#lib h1{font-size:30px}}
 .lbl b{font-size:16px;overflow-wrap:break-word}.ced .lbl b{font-size:13px}.ced .lbl span{font-size:12px}
 dialog .row button:not(.pri):not(.dan):not(.sec){color:var(--tint)}
+
+/* Contraste: texto de 4.5:1 o más; bordes de campos, controles y estados de 3:1 o más */
+input:not([type=checkbox]):not(#title),select,textarea,.pad{box-shadow:inset 0 0 0 1.5px var(--edge)}
+::placeholder{color:var(--mut);opacity:1}#title::placeholder{color:inherit;opacity:1;font-style:italic}
+.sec:not(.dan){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 65%,transparent)}
+#lib aside>div,#agenda,#semana,#rep,#resp,#pend,.empty,.ans,.prev{box-shadow:0 0 0 1px var(--line)}
+.mas{border-color:var(--edge)}#nsync{box-shadow:inset 0 0 0 1.5px var(--edge)}
+.note canvas{box-shadow:0 0 0 1px var(--line),0 2px 8px -3px #0004}.cel .mn{box-shadow:0 0 0 1.5px var(--edge)}
+.lbl span{color:#45415a}#ver{color:var(--mut)}
+button:disabled{opacity:.6}
+#tools,#addp,#selbar,#toast{box-shadow:0 0 0 1px var(--edge),0 8px 24px -8px #0005}
+#tools i{width:1px;background:var(--edge)}#tools .dot{box-shadow:0 0 0 1.5px light-dark(#fff,#faf8f2)}
+.segs{background:light-dark(#e2ddd1,#2a2926)}.segs button[aria-pressed=true]{background:var(--tint);color:var(--ton)}
+.barra{background:var(--line)}.hojas canvas{box-shadow:0 0 0 1px var(--edge)}
+#pend .pk span{border-color:var(--edge)}#pend .pt.done span{color:var(--mut)}#pend .done canvas{opacity:.65}
+#pend .pt.done .pk span{color:var(--bg)}
+input:not(#title),select,textarea{color:var(--ink)}#nbhead .nm{margin-bottom:12px}#nbhead .nm h1{margin-bottom:0}

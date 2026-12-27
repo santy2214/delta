@@ -15,27 +15,33 @@ function stroke(g,s,d){if(s.t==="i"||s.t==="b"){drawImg(g,s);return}g.lineCap=g.
 /* ---------- hojas: cada plantilla es una lista de piezas que sirve para la pantalla, el PDF y la imagen de Notion ---------- */
 const HOJA={rayas:"Rayas",cuadros:"Cuadrícula",puntos:"Puntos",liso:"Lisa",cornell:"Estudio",reunion:"Reunión",tareas:"Pendientes",semana:"Semana",journal:"Journalism"};
 const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*t+parseInt(b.slice(i,i+2),16)*(1-t)).toString(16).padStart(2,"0")).join("");
+/* acerca un color a la tinta (o al blanco, en hoja oscura) hasta que se distinga del papel lo pedido */
+const razon=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const nitido=(x,bg,d,min)=>{for(let i=0,b=x;;i++){if(razon(b,bg)>=min||i>19)return b;b=mix(d?"#ffffff":"#17152a",x,(i+1)*.05)}};
 /* plantillas propias: una hoja base con lo que la persona dibujó, ya fijo */
 const plantIn=(id,d)=>({id,rev:d.rev,name:String(d.name||"Mi hoja").slice(0,40),base:HOJA[d.base]?d.base:"liso",items:decAll(d.s)});
 const plantDe=k=>typeof k==="string"&&k.startsWith("t:")?plant.get(k.slice(2)):null;
 const okHoja=k=>Object.hasOwn(HOJA,k||"")||!!plantDe(k);
 const hojaDe=(n,id)=>okHoja(n?.hojas?.[id])?n.hojas[id]:okHoja(n?.paper)?n.paper:"rayas";
 const CAPAS=["b","i","h","p"];
-function piezas(k,c,nb,inf){k=plantDe(k)?.base||k;const o=[],bg=c.bg,q=c.d?mix(nb,"#ffffff",.55):nb,ln=mix(q,bg,c.d?.36:.42),st=mix(q,bg,c.d?.6:.8),so=mix(q,bg,c.d?.24:.14),tx=c.d?"#f1effa":mix(nb,"#17152a",.35);
+/* líneas parejas: usa el mínimo de color que da el contraste pedido, sin competir con la letra */
+const linea=(q,bg,d,min)=>{for(let t=.25;t<=1;t+=.05){const x=mix(q,bg,t);if(razon(x,bg)>=min)return x}return nitido(q,bg,d,min)};
+const tx0=(c,nb)=>c.d?"#f1effa":mix(nb,"#17152a",.25);
+function piezas(k,c,nb,inf){k=plantDe(k)?.base||k;const o=[],bg=c.bg,q=c.d?mix(nb,"#ffffff",.55):nb,ln=linea(q,bg,c.d,1.75),st=nitido(mix(q,bg,c.d?.6:.85),bg,c.d,3),fx=nitido(mix(tx0(c,nb),bg,.8),bg,c.d,5),so=mix(q,bg,c.d?.24:.14),tx=tx0(c,nb);
   const L=(x1,y1,x2,y2,w=1.5,s=ln,d)=>o.push({l:[x1,y1,x2,y2],w,s,d}),B=(x,y,w,h_,r,f,s)=>o.push({r:[x,y,w,h_,r],f,s}),X=(t,x,y,z=22,a="start",f=tx)=>o.push({t,x,y,z,a,f}),tag=(t,x,y)=>{B(x,y-27,t.length*12.5+30,38,19,so);X(t,x+15,y)};
   const rows=(y0,y1,x0=96,x1=960)=>{for(let y=y0;y<=y1;y+=44)L(x0,y,x1,y)};
   B(0,0,PW,18,0,q);
   for(const y of[226,707,1188])B(35,y-13,26,26,13,mix(c.d?"#ffffff":"#17152a",bg,.13));
   if(k==="rayas"){rows(130,PH-60);L(96,18,96,PH,2.2,st)}
   if(k==="cuadros"){for(let y=130,i=0;y<=PH-54;y+=34,i++)L(96,y,946,y,i%5?1.2:2);for(let x=96,i=0;x<=946;x+=34,i++)L(x,130,x,1354,i%5?1.2:2)}
-  if(k==="puntos")for(let y=130;y<PH-50;y+=36)L(96,y,962,y,4,mix(q,bg,.75),[.1,35.9]);
+  if(k==="puntos")for(let y=130;y<PH-50;y+=36)L(96,y,962,y,4,nitido(mix(q,bg,.8),bg,c.d,2.4),[.1,35.9]);
   if(k==="cornell"){tag("Ideas clave",96,104);tag("Notas",356,104);rows(174,1086,340);L(326,70,326,1106,2.2,st);L(96,1106,960,1106,2.2,st);tag("Resumen",96,1160);rows(1218,PH-60)}
   if(k==="reunion"){[["Tema",0,96,960],["Con",1,96,512],["Fecha",1,536,960]].forEach(([t,r,a,b])=>{const y=112+r*64;X(t,a,y,21,"start",tx);L(a+t.length*12+14,y+6,b,y+6,1.8,st)});tag("Notas",96,252);rows(310,926);tag("Acuerdos",96,1000);for(let y=1064;y<=1328;y+=66){B(98,y-26,28,28,8,null,st);L(144,y+6,960,y+6)}}
   if(k==="tareas"){tag("Pendientes",96,104);tag("Fecha",806,104);for(let y=180;y<=1340;y+=58){B(98,y-26,28,28,8,null,st);L(144,y+8,780,y+8);L(806,y+8,960,y+8)}}
   if(k==="semana")["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo","Notas"].forEach((t,i)=>{const x=96+(i%2)*440,y=64+(i>>1)*322;B(x,y,424,306,16,null,ln);tag(t,x+16,y+46);for(let j=0;j<5;j++)L(x+18,y+106+j*44,x+406,y+106+j*44)});
   if(k==="journal"){X("Fecha",96,112,21,"start",tx);L(96+5*12+14,118,500,118,1.8,st);X("Energía 1-5",560,112,21,"start",tx);L(560+11*12+14,118,960,118,1.8,st);[["1 · Qué pasó hoy (solo hechos)",200,3],["2 · Qué sentí",450,2],["3 · Qué aprendí o haría distinto",644,3],["4 · Algo que salió bien",894,2],["5 · Lo primero que haré mañana",1088,2]].forEach(([t,y,n])=>{tag(t,96,y);for(let j=1;j<=n;j++)L(96,y+j*56,960,y+j*56)})}
-  if(inf?.date&&!["reunion","semana"].includes(k))X(inf.date,960,k==="cornell"?104:k==="tareas"?62:78,20,"end",mix(tx,bg,.7));
-  if(inf?.num)X(String(inf.num),960,PH-22,20,"end",mix(tx,bg,.7));
+  if(inf?.date&&!["reunion","semana"].includes(k))X(inf.date,960,k==="cornell"?104:k==="tareas"?62:78,20,"end",fx);
+  if(inf?.num)X(String(inf.num),960,PH-22,20,"end",fx);
   return o}
 const rr=(g,x,y,w,h_,r)=>{g.beginPath();r&&g.roundRect?g.roundRect(x,y,w,h_,r):g.rect(x,y,w,h_)};
 function paper(g,k,c,nb,inf){g.save();g.fillStyle=c.bg;rr(g,0,0,PW,PH,inf?.sq?0:20);g.fill();g.clip();g.lineCap="round";
