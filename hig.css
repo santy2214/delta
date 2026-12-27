@@ -1,21 +1,22 @@
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 /* DELTA · capa de diseño basada en las Human Interface Guidelines de Apple
    Principios: claridad, deferencia al contenido, profundidad. Tipografía del sistema,
    colores semánticos, listas agrupadas, barras translúcidas, objetivos táctiles de 44 pt. */
 :root{
-  --tint:light-dark(#0a60ff,#4d94ff);--tint-bg:color-mix(in srgb,var(--tint) 12%,transparent);
-  --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--soft:light-dark(#e9e9ee,#2c2c2e);
-  --ink:light-dark(#000,#fff);--mut:light-dark(#6c6c70,#98989f);--line:light-dark(#d1d1d6,#38383a);--red:light-dark(#d70015,#ff453a);
+  --tint:light-dark(#2b7a6b,#7fcfba);--ton:light-dark(#fff,#0c2a23);--tint-bg:color-mix(in srgb,var(--tint) 12%,transparent);
+  --bg:light-dark(#f7f5f0,#141413);--card:light-dark(#fffefb,#1f1e1c);--soft:light-dark(#ece9e1,#2c2b28);
+  --ink:light-dark(#26231f,#f3f1ea);--mut:light-dark(#6d675d,#a29d92);--line:light-dark(#ddd8cd,#3a3834);--red:light-dark(#d70015,#ff453a);
   --mat:light-dark(rgb(249 249 249/.82),rgb(30 30 30/.78));
   --r:12px;--r-lg:16px;--ease:cubic-bezier(.32,.72,0,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
-body{font:17px/1.35 system-ui,-apple-system,"SF Pro Text","Roboto","Segoe UI",sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-inline:var(--sal) var(--sar)}
-h1,h2,.lbl b,#title{font-family:system-ui,-apple-system,"SF Pro Display","Roboto",sans-serif;letter-spacing:-.022em}
+body{font:17px/1.45 Nunito,system-ui,-apple-system,"Roboto",sans-serif;letter-spacing:0;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-inline:var(--sal) var(--sar)}
+h1,h2,.lbl b,#title{font-family:Nunito,system-ui,sans-serif;letter-spacing:-.005em}
 .sm{font-size:15px}.mut{color:var(--mut)}
 
 /* Botones: relleno (primario), tonal (secundario), texto (terciario) */
-button{border-radius:var(--r);font-weight:600;transition:transform .2s var(--ease),background-color .2s,opacity .2s}
+button{border-radius:var(--r);font-weight:700;transition:transform .2s var(--ease),background-color .2s,opacity .2s}
 button:active:not(:disabled){transform:scale(.97);opacity:.8}
-.pri{background:var(--tint);color:#fff}
+.pri{background:var(--tint);color:var(--ton)}
 .sec{border:0;background:var(--tint-bg);color:var(--tint)}.sec.dan{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
 .dan{color:var(--red)}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--tint) 55%,transparent);outline-offset:2px}
@@ -27,10 +28,10 @@ input[type=search]{background-color:var(--soft)}
 /* Inicio: título grande + campos agrupados */
 #cantos{display:none}
 #lib .top{padding-block:calc(14px + var(--sat)) 8px;gap:10px}
-#lib h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin-right:auto}
+#lib h1{font-size:34px;font-weight:700;letter-spacing:-.01em;margin-right:auto}
 #mark{width:36px;height:36px;border-radius:9px}
 #q{flex:1 1 240px;background:var(--soft);border-radius:10px;min-height:40px;order:5;flex-basis:100%}
-#lib h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px}
+#lib h2{font-size:22px;font-weight:700;letter-spacing:0;margin:0 0 12px}
 #lib main{padding-block:8px calc(60px + var(--sab));gap:36px}
 #shelf{gap:24px 18px}
 .cua{box-shadow:0 1px 1px #0002,0 6px 14px -6px #0005;transition:transform .35s var(--ease),box-shadow .35s}
@@ -55,7 +56,7 @@ input[type=search]{background-color:var(--soft)}
 #nbhead .w{padding-block:calc(8px + var(--sat)) 20px}
 #nbhead .in{background:none;padding:0;width:auto;border-radius:0}
 #nbback{color:var(--on);font-size:17px;font-weight:500;padding:0 8px 0 0!important;min-height:44px;margin-left:-6px;opacity:.95}
-#nbhead h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.03em;margin:2px 0 14px}
+#nbhead h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.01em;margin:2px 0 14px}
 #nbhead .pri{background:var(--on);color:var(--nb)}
 #nbhead .sec,#nbhead .sec.dan{background:color-mix(in srgb,var(--on) 22%,transparent);color:var(--on)}
 #nblogo{width:60px;height:60px;border-radius:14px}
@@ -68,7 +69,7 @@ input[type=search]{background-color:var(--soft)}
 #title{font-size:19px;font-weight:600}
 #tools{background:var(--mat);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border-radius:22px;box-shadow:0 0 0 .5px var(--line),0 8px 24px -8px #0004;padding:5px 8px;margin-top:10px}
 #tools button{border-radius:12px;color:var(--tint)}
-#tools button[aria-pressed=true]{background:var(--tint);color:#fff}
+#tools button[aria-pressed=true]{background:var(--tint);color:var(--ton)}
 #tools button.cl[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 3px var(--ink)}
 #tools i{width:.5px;background:var(--line)}
 #addp,#selbar{background:var(--mat);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-radius:14px;box-shadow:0 0 0 .5px var(--line),0 6px 20px -6px #0004;color:var(--tint)}
