@@ -35,8 +35,10 @@ const css=b=>{const c=COL[b.color]||COL.indigo,p=PAT[b.cover]||PAT.liso;return{"
 /* mismo tono de la tapa, tan oscuro como haga falta para leerse sobre blanco */
 const tonoTx=(m=>c=>m[c]||(m[c]=nitido(c,"#ffffff",false,4.5)))({});
 const paintNb=(e,b)=>{const v=css(b);for(const k in v)e.style.setProperty(k,v[k]);return e};
+/* modo sol: para leer y escribir con luz directa. Solo cambia la pantalla; lo guardado y exportado queda igual */
+let SOL=document.documentElement.dataset.tema==="sol";const INKSOL=["#000000","#0a1fa8","#a00000","#004d22"];
 const dark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches};
-const pal=(n,exp)=>{const t=n?.tono||"auto",c=TONO[t];if(!exp&&t==="noche")return{bg:"#1b1a22",ln:"#34323f",mg:"#7a3434",dt:"#4d4a5e",d:true};return!exp&&c?.[1]?{bg:c[1],ln:c[2],mg:"#eba0a0",dt:c[2],d:false}:{bg:"#ffffff",ln:"#d3d8ee",mg:"#f0a3a3",dt:"#b9c1e0",d:false}};
+const pal=(n,exp)=>{const t=SOL&&!exp?"auto":n?.tono||"auto",c=TONO[t];if(!exp&&t==="noche")return{bg:"#1b1a22",ln:"#34323f",mg:"#7a3434",dt:"#4d4a5e",d:true};return!exp&&c?.[1]?{bg:c[1],ln:c[2],mg:"#eba0a0",dt:c[2],d:false}:{bg:"#ffffff",ln:"#d3d8ee",mg:"#f0a3a3",dt:"#b9c1e0",d:false}};
 const pd=()=>pal(cur).d;
 
 /* ---------- respaldo local de lo no sincronizado ---------- */

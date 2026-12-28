@@ -127,3 +127,22 @@ legend{color:var(--mut);font-size:15px;font-weight:600}
 .ft{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 #fsolo{position:fixed;inset:0;z-index:15;background:var(--bg);display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}#fsolo h2{font-size:26px;margin:0;max-width:22em;overflow-wrap:anywhere}#fsolo p{margin:0}#fsolo .ft{font-size:clamp(84px,18vw,168px);line-height:1;letter-spacing:-.03em}
 .row>button{flex:none}
+
+/* Apariencia */
+#apar{background:var(--card);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:24px}#apar h2{margin-bottom:10px}.busca #apar{display:none}
+#sol{width:44px;padding:0;display:grid;place-items:center}
+
+/* Modo sol: con luz directa el reflejo se come grises y transparencias. Todo pasa a blanco, negro y letra más gruesa */
+:root[data-tema=sol]{--bg:#fff;--card:#fff;--soft:#dcdcdc;--ink:#000;--mut:#161616;--line:#0009;--tint:#003d30;--ton:#fff;--red:#7d000c;--glass:#fff;--blur:none;--lift:0 1px 8px #0006}
+[data-tema=sol] body{font-size:18px;font-weight:600}[data-tema=sol] .sm,[data-tema=sol] dialog label,[data-tema=sol] legend{font-size:16px;font-weight:700}
+[data-tema=sol] :is(button,.bt,h1,h2,.lbl b,.note b,#title){font-weight:800}[data-tema=sol] :is(.lbl b,.lbl span,.ht small,.hf small){color:#000;font-weight:700}[data-tema=sol] #ver{font-size:13px}
+[data-tema=sol] svg.i{stroke-width:2.6}[data-tema=sol] .disc{color:#000}[data-tema=sol] .disc svg.sim{stroke-width:2.4}
+[data-tema=sol] :is(#lib main section,#hoy,#bal,#pend,#rep,#resp,#apar){padding-inline:0}
+[data-tema=sol] #ed{background:#cfcfcf}[data-tema=sol] #nbhead{background:#fff}[data-tema=sol] #nblogo .disc{background:#000;color:#fff}
+[data-tema=sol] :is(#tools button,#tools button.cl,.segs button,.hf,.solb)[aria-pressed=true]{background:#000;color:#fff}[data-tema=sol] .hf[aria-pressed=true] small{color:#fff}
+[data-tema=sol] .dot{box-shadow:0 0 0 2px #fff}[data-tema=sol] :is(.bb,.barra){background:#c4c4c4}
+/* única excepción sin relleno: una casilla vacía gris no se ve al sol */
+[data-tema=sol] .pk[aria-pressed=false] span{background:#fff;box-shadow:inset 0 0 0 3px #000}[data-tema=sol] .pk[aria-pressed=true] span{background:#000;color:#fff}
+[data-tema=sol] button:disabled{opacity:.55}
+.solb[aria-pressed=true]{background:var(--tint);color:var(--ton)}
+[data-tema=sol] #pend .pk[aria-pressed=false] span{background:#fff}[data-tema=sol] #pend .pk[aria-pressed=true] span{background:#000;color:#fff}[data-tema=sol] #nbhead .sec{background:var(--soft)}

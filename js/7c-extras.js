@@ -72,7 +72,7 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
       for(const x of d.plantillas){const{id,...o}=x;await idb.put("t:"+id,o)}
       if(!ok){toast("No cupo todo el respaldo en esta tablet. Libera espacio e inténtalo otra vez.",12000);return}
       /* listas y fechas: se suman a lo que ya hay aquí en vez de reemplazarlo */
-      for(const k in d.ls||{})if(k.startsWith("trazo.")&&typeof d.ls[k]==="string"){const c=k.slice(6);if(c==="foco")continue;let v;try{v=JSON.parse(d.ls[k])}catch{continue}
+      for(const k in d.ls||{})if(k.startsWith("trazo.")&&typeof d.ls[k]==="string"){const c=k.slice(6);if(["foco","tema","temaPrev"].includes(c))continue;let v;try{v=JSON.parse(d.ls[k])}catch{continue}
         if(c==="pendLista"){if(!Array.isArray(v))continue;const m=new Map(v.filter(x=>x?.id).map(x=>[x.id,x]));for(const x of pLista)m.set(x.id,x);v=[...m.values()]}
         else if(c==="bloques"||c==="extras"){if(!Array.isArray(v))continue;const m=new Map(v.filter(x=>x?.id).map(x=>[x.id,x]));for(const x of ls.get(c,[]))m.set(x.id,x);v=[...m.values()]}
         else if(c==="hoy"){if(!isD(v?.d)||!Array.isArray(v.t)||!Array.isArray(v.ayer)||ls.get("hoy",{t:[]}).t.length)continue}
@@ -80,7 +80,7 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
         ls.set(c,v)}
       location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
 const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
-const APP_V="v18";$("ver").textContent=APP_V;
+const APP_V="v19";$("ver").textContent=APP_V;
 /* borra solo la copia guardada de la app (no tus notas) y la baja de nuevo */
 async function actualizaApp(){try{const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)throw 0}catch{toast("Sin internet: no se puede actualizar ahora. Tus notas siguen intactas.",6000);return}toast("Actualizando…",4000);try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}try{await fetch("index.html",{cache:"reload"})}catch{}location.reload()}
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
@@ -94,3 +94,16 @@ setTimeout(respaldoAuto,6000);document.addEventListener("visibilitychange",()=>{
 const _drawLib2=drawLib;drawLib=function(){_drawLib2();NR.hidden=view!=="a-Diario";repUI();respUI()};
 
 $("upd").onclick=actualizaApp;
+
+/* ---------- apariencia ---------- */
+const TEMAS=[["auto","Automático"],["claro","Claro"],["oscuro","Oscuro"],["sol","Sol"]],tema=()=>{const t=ls.get("tema","auto");return TEMAS.some(x=>x[0]===t)?t:"auto"};
+const metaT=[...document.querySelectorAll('meta[name="theme-color"]')],metaO=metaT.map(m=>m.content);
+const APA=h("section",{id:"apar"});RESP.after(APA);
+function pintaTema(){const t=tema(),d=document.documentElement;SOL=t==="sol";if(t==="auto"){delete d.dataset.theme;delete d.dataset.tema}else{d.dataset.tema=t;d.dataset.theme=t==="oscuro"?"dark":"light"}
+  metaT.forEach((m,i)=>m.content=t==="sol"?"#ffffff":t==="claro"?metaO[0]:t==="oscuro"?metaO[1]:metaO[i]);
+  for(const b of document.querySelectorAll(".solb"))b.setAttribute("aria-pressed",String(SOL));
+  APA.replaceChildren(h("h2",{},"Apariencia"),h("div",{className:"segs"},...TEMAS.map(([k,n])=>h("button",{type:"button","aria-pressed":String(k===t),onclick:()=>ponTema(k)},n))),h("p",{className:"mut sm",style:"margin:10px 0 0"},"Sol usa blanco puro, letra negra y trazos más gruesos. No cambia lo que guardas ni lo que exportas."))}
+function ponTema(t){const a=tema();if(t==="sol"&&a!=="sol")ls.set("temaPrev",a);ls.set("tema",t);pintaTema()}
+/* un toque entra al modo sol; otro vuelve a como estaba */
+document.addEventListener("click",e=>{if(!e.target.closest?.(".solb"))return;const s=tema()==="sol";ponTema(s?ls.get("temaPrev","auto"):"sol");toast(s?"Modo sol apagado.":"Modo sol. Sube el brillo de la tablet al máximo.",3000)});
+pintaTema();

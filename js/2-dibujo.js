@@ -2,9 +2,9 @@
 /* DELTA. Dibujo: trazos, hojas y lienzo. Los archivos comparten ámbito y se cargan en orden. */
 
 /* ---------- dibujo ---------- */
-const col=(s,d)=>(s.t==="h"?HI:INK)[s.c]?.[d?1:0]||INK[0][0];
+const col=(s,d)=>SOL&&!d&&s.t!=="h"?INKSOL[s.c]||INKSOL[0]:(s.t==="h"?HI:INK)[s.c]?.[d?1:0]||INK[0][0];
 /* .5 de presión da el grosor nominal; el rango va de 1 a 9 */
-const wAt=(s,i)=>s.w*(.2+1.56*s.p[i*3+2]);
+const wAt=(s,i)=>(SOL?1.3*s.w+.8:s.w)*(.2+1.56*s.p[i*3+2]);
 const qw=(s,i)=>Math.max(.4,Math.round((wAt(s,i-1)+wAt(s,i))*2)/4);
 function curve(g,p,i,mv){const X=k=>p[k*3],Y=k=>p[k*3+1];if(mv)g.moveTo(i>1?(X(i-2)+X(i-1))/2:X(0),i>1?(Y(i-2)+Y(i-1))/2:Y(0));g.quadraticCurveTo(X(i-1),Y(i-1),(X(i-1)+X(i))/2,(Y(i-1)+Y(i))/2)}
 function seg(g,s,i){g.beginPath();g.lineWidth=qw(s,i);curve(g,s.p,i,true);g.stroke()}
@@ -28,14 +28,14 @@ const CAPAS=["b","i","h","p"];
 /* líneas parejas: usa el mínimo de color que da el contraste pedido, sin competir con la letra */
 const linea=(q,bg,d,min)=>{for(let t=.25;t<=1;t+=.05){const x=mix(q,bg,t);if(razon(x,bg)>=min)return x}return nitido(q,bg,d,min)};
 const tx0=(c,nb)=>c.d?"#f1effa":mix(nb,"#17152a",.25);
-function piezas(k,c,nb,inf){k=plantDe(k)?.base||k;const o=[],bg=c.bg,q=c.d?mix(nb,"#ffffff",.55):nb,ln=linea(q,bg,c.d,1.75),st=nitido(mix(q,bg,c.d?.6:.85),bg,c.d,3),fx=nitido(mix(tx0(c,nb),bg,.8),bg,c.d,5),so=mix(q,bg,c.d?.24:.14),tx=tx0(c,nb);
+function piezas(k,c,nb,inf){k=plantDe(k)?.base||k;const o=[],bg=c.bg,q=c.d?mix(nb,"#ffffff",.55):nb,ln=linea(q,bg,c.d,SOL?2.6:1.75),st=nitido(mix(q,bg,c.d?.6:.85),bg,c.d,SOL?5:3),fx=nitido(mix(tx0(c,nb),bg,.8),bg,c.d,SOL?10:5),so=mix(q,bg,c.d?.24:.14),tx=SOL?"#000000":tx0(c,nb);
   const L=(x1,y1,x2,y2,w=1.5,s=ln,d)=>o.push({l:[x1,y1,x2,y2],w,s,d}),B=(x,y,w,h_,r,f,s)=>o.push({r:[x,y,w,h_,r],f,s}),X=(t,x,y,z=22,a="start",f=tx)=>o.push({t,x,y,z,a,f}),tag=(t,x,y)=>{B(x,y-27,t.length*12.5+30,38,19,so);X(t,x+15,y)};
   const rows=(y0,y1,x0=96,x1=960)=>{for(let y=y0;y<=y1;y+=44)L(x0,y,x1,y)};
   B(0,0,PW,18,0,q);
   for(const y of[226,707,1188])B(35,y-13,26,26,13,mix(c.d?"#ffffff":"#17152a",bg,.13));
   if(k==="rayas"){rows(130,PH-60);L(96,18,96,PH,2.2,st)}
   if(k==="cuadros"){for(let y=130,i=0;y<=PH-54;y+=34,i++)L(96,y,946,y,i%5?1.2:2);for(let x=96,i=0;x<=946;x+=34,i++)L(x,130,x,1354,i%5?1.2:2)}
-  if(k==="puntos")for(let y=130;y<PH-50;y+=36)L(96,y,962,y,4,nitido(mix(q,bg,.8),bg,c.d,2.4),[.1,35.9]);
+  if(k==="puntos")for(let y=130;y<PH-50;y+=36)L(96,y,962,y,4,nitido(mix(q,bg,.8),bg,c.d,SOL?4:2.4),[.1,35.9]);
   if(k==="cornell"){tag("Ideas clave",96,104);tag("Notas",356,104);rows(174,1086,340);L(326,70,326,1106,2.2,st);L(96,1106,960,1106,2.2,st);tag("Resumen",96,1160);rows(1218,PH-60)}
   if(k==="reunion"){[["Tema",0,96,960],["Con",1,96,512],["Fecha",1,536,960]].forEach(([t,r,a,b])=>{const y=112+r*64;X(t,a,y,21,"start",tx);L(a+t.length*12+14,y+6,b,y+6,1.8,st)});tag("Notas",96,252);rows(310,926);tag("Acuerdos",96,1000);for(let y=1064;y<=1328;y+=66){B(98,y-26,28,28,8,null,st);L(144,y+6,960,y+6)}}
   if(k==="tareas"){tag("Pendientes",96,104);tag("Fecha",806,104);for(let y=180;y<=1340;y+=58){B(98,y-26,28,28,8,null,st);L(144,y+8,780,y+8);L(806,y+8,960,y+8)}}
@@ -50,11 +50,11 @@ function paper(g,k,c,nb,inf){g.save();g.fillStyle=c.bg;rr(g,0,0,PW,PH,inf?.sq?0:
 const nbCol=n=>COL[bookOf(n).color]||COL.indigo;
 const infOf=(n,p,sq)=>({date:n.created>1e9?new Date(n.created).toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"numeric"}):"",num:n.pages?.length>1&&p?n.pages.indexOf(p.id)+1:0,sq});
 /* n nulo: hoja en blanco para que Claude lea solo la letra */
-function drawPage(g,p,n,exp,view){const c=pal(n,exp),ss=p?p.strokes:[];if(n)paper(g,hojaDe(n,p?.id||n.pages?.[0]),c,nbCol(n),infOf(n,p,exp));else{g.fillStyle="#fff";g.fillRect(0,0,PW,PH)}
+function drawPage(g,p,n,exp,view){if(exp&&SOL){SOL=false;try{return drawPage(g,p,n,exp,view)}finally{SOL=true}}const c=pal(n,exp),ss=p?p.strokes:[];if(n)paper(g,hojaDe(n,p?.id||n.pages?.[0]),c,nbCol(n),infOf(n,p,exp));else{g.fillStyle="#fff";g.fillRect(0,0,PW,PH)}
   const pinta=L=>{for(const k of CAPAS)for(const s of L)if(s.t===k&&(!view||(s.b[0]<view[2]&&s.b[2]>view[0]&&s.b[1]<view[3]&&s.b[3]>view[1])))stroke(g,s,c.d)};
   const m=n&&plantDe(hojaDe(n,p?.id||n.pages?.[0]));if(m)pinta(m.items);pinta(ss)}
 /* repinta solo la zona tocada: borrar en una página llena no redibuja todo */
-function patch(p,ss){if(!p.bm||p.bmDirty){p.bmDirty=true;return}const b=[1e9,1e9,-1e9,-1e9];for(const s of ss){b[0]=Math.min(b[0],s.b[0]);b[1]=Math.min(b[1],s.b[1]);b[2]=Math.max(b[2],s.b[2]);b[3]=Math.max(b[3],s.b[3])}for(const i of[0,1])b[i]=Math.floor((b[i]-2)*p.bmS)/p.bmS;for(const i of[2,3])b[i]=Math.ceil((b[i]+2)*p.bmS)/p.bmS;const g=p.bm.getContext("2d");g.save();g.beginPath();g.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.clip();drawPage(g,p,cur,false,b);g.restore()}
+function patch(p,ss){if(!p.bm||p.bmDirty){p.bmDirty=true;return}const b=[1e9,1e9,-1e9,-1e9];for(const s of ss){b[0]=Math.min(b[0],s.b[0]);b[1]=Math.min(b[1],s.b[1]);b[2]=Math.max(b[2],s.b[2]);b[3]=Math.max(b[3],s.b[3])}for(const i of[0,1])b[i]=Math.floor((b[i]-(SOL?8:2))*p.bmS)/p.bmS;for(const i of[2,3])b[i]=Math.ceil((b[i]+(SOL?8:2))*p.bmS)/p.bmS;const g=p.bm.getContext("2d");g.save();g.beginPath();g.rect(b[0],b[1],b[2]-b[0],b[3]-b[1]);g.clip();drawPage(g,p,cur,false,b);g.restore()}
 
 const stage=$("stage"),cb=$("base"),cl=$("live"),gb=cb.getContext("2d"),gl=cl.getContext("2d");
 const PG=h("button",{id:"pg",type:"button",hidden:true,title:"Ver las páginas",onclick:()=>paginasDlg()});stage.append(PG);
@@ -78,5 +78,5 @@ function paint(){if(!cur||!W)return;gb.setTransform(D,0,0,D,0,0);gb.clearRect(0,
 function moved(){clamp();render();gest=true;clearTimeout(settle);settle=setTimeout(()=>{gest=false;render()},160)}
 new ResizeObserver(()=>{if(!cur)return;const r=stage.getBoundingClientRect();const w0=W;W=r.width;H=r.height;D=Math.min(devicePixelRatio||1,2);if(!W)return;for(const c of[cb,cl]){c.width=Math.round(W*D);c.height=Math.round(H*D)}if(!w0||PW*V.s>W||(PW*V.s>w0-40&&V.s<1))fit();clamp();render()}).observe(stage);
 const repaint=()=>{for(const p of pages.values())p.bmDirty=true;thumbs.clear();if(cur){tools();render()}else drawLib()};
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change",repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",repaint);new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","data-tema"]});
 
