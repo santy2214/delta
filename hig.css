@@ -146,3 +146,8 @@ legend{color:var(--mut);font-size:15px;font-weight:600}
 [data-tema=sol] button:disabled{opacity:.55}
 .solb[aria-pressed=true]{background:var(--tint);color:var(--ton)}
 [data-tema=sol] #pend .pk[aria-pressed=false] span{background:#fff}[data-tema=sol] #pend .pk[aria-pressed=true] span{background:#000;color:#fff}[data-tema=sol] #nbhead .sec{background:var(--soft)}
+
+/* inicio en dos pestañas */
+#pest{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 18px;max-width:440px}.busca #pest{display:none}
+[data-pest=inicio] :is(#pend,#bal,#rep,#resp,#apar,#trashp),[data-pest=mas] :is(#hoy,#shelfbox,#lib aside){display:none}
+[data-pest=mas] #lib main{grid-template-columns:minmax(0,1fr)}

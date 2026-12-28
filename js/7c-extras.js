@@ -76,11 +76,11 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
         if(c==="pendLista"){if(!Array.isArray(v))continue;const m=new Map(v.filter(x=>x?.id).map(x=>[x.id,x]));for(const x of pLista)m.set(x.id,x);v=[...m.values()]}
         else if(c==="bloques"||c==="extras"){if(!Array.isArray(v))continue;const m=new Map(v.filter(x=>x?.id).map(x=>[x.id,x]));for(const x of ls.get(c,[]))m.set(x.id,x);v=[...m.values()]}
         else if(c==="hoy"){if(!isD(v?.d)||!Array.isArray(v.t)||!Array.isArray(v.ayer)||ls.get("hoy",{t:[]}).t.length)continue}
-        else if(["pendTxt","repaso","revision","apl","fch","metas","suelta","fnota","pos"].includes(c)){if(!v||typeof v!=="object")continue;v={...v,...ls.get(c,{})}}
+        else if(["pendTxt","repaso","revision","apl","fch","metas","suelta","fnota","pos","papelNb"].includes(c)){if(!v||typeof v!=="object")continue;v={...v,...ls.get(c,{})}}
         ls.set(c,v)}
       location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
 const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
-const APP_V="v19";$("ver").textContent=APP_V;
+const APP_V="v20";$("ver").textContent=APP_V;
 /* borra solo la copia guardada de la app (no tus notas) y la baja de nuevo */
 async function actualizaApp(){try{const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)throw 0}catch{toast("Sin internet: no se puede actualizar ahora. Tus notas siguen intactas.",6000);return}toast("Actualizando…",4000);try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}try{await fetch("index.html",{cache:"reload"})}catch{}location.reload()}
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
