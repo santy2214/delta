@@ -116,6 +116,8 @@ function metasDlg(){const L=h("div",{className:"ml"}),v={...metas},T=h("p",{clas
   const S=h("div",{className:"row wrap"});nw.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();mete(nw.value)}};
   open("Mínimos por semana",h("div",{style:"display:grid;gap:14px"},L,S,h("div",{className:"row"},nw,h("button",{className:"sec",type:"button",onclick:()=>mete(nw.value)},"Agregar")),T,h("div",{className:"row"},h("button",{className:"pri",type:"button",onclick:()=>{metas=Object.fromEntries(Object.entries(v).filter(([k])=>areas().some(a=>a.id===k)));sv("metas",metas);if(!ls.get("metaIni",""))ls.set("metaIni",ymd());shut();balUI()}},"Guardar"),cancel())));show()}
 
+/* al borrar un cuaderno, sus tareas van al que elegiste y su mínimo semanal deja de contar */
+function mueveTareas(de,a){let n=0;for(const x of pLista)if(x.nb===de){x.nb=a;n++}if(n)ls.set("pendLista",pLista);if(pNb===de){pNb=a;ls.set("pendNb",a)}if(de in metas){delete metas[de];sv("metas",metas)}}
 /* resumen de una línea para la revisión del domingo */
 const balLinea=()=>{const S=semana(),A=areas().map(a=>({...a,...estado(a.id,S)})).filter(a=>a.M||a.h);return A.length?"Tu tiempo esta semana: "+A.map(a=>`${a.n} ${dur(a.h)}${a.M?" de "+dur(a.M):""}`).join(" · ")+".":""};
 

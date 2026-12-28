@@ -50,9 +50,9 @@ function bookDlg(b){const used=new Set(live().map(x=>x.color)),d=b?{...b}:{id:ni
 /* reduce la imagen a 240 px y la vuelve a codificar: descarta metadatos y cualquier código de un SVG */
 async function shrink(f){if(f.size>20e6)throw 0;const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const w=im.naturalWidth||240,H_=im.naturalHeight||240;
   for(const m of[240,160,96]){const k=m/Math.max(w,H_),c=h("canvas",{width:Math.max(1,Math.round(w*k)),height:Math.max(1,Math.round(H_*k))}),g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);const x=c.toDataURL("image/webp",.9);if(okImg(x))return x}throw 0}finally{URL.revokeObjectURL(u)}}
-function delBook(b){const mine_=[...notes.values()].filter(n=>bookOf(n).id===b.id),act_=mine_.filter(n=>!n.trash),to=opt(live().filter(x=>x.id!==b.id).map(x=>[x.id,x.name]),null,"bt");
-  open(`¿Borrar «${b.name}»?`,h("form",{onsubmit:e=>{e.preventDefault();const t=books.get(to.value);for(const n of mine_)moveTo(n,t.id);b.hidden=true;touchBook(b);if(ls.get("nb")===b.id)ls.set("nb",t.id);shut();go(null);toast(act_.length?`Cuaderno borrado. Sus notas están en «${t.name}».`:"Cuaderno borrado.")}},
-    h("p",{style:"margin:0"},act_.length?`Tiene ${count(act_.length)}. No se borran: pasan a otro cuaderno.`:"No tiene notas."),h("div",{hidden:!act_.length},lab("Mover notas a",to)),h("div",{className:"row"},h("button",{className:"dan"},"Borrar cuaderno"),cancel())))}
+function delBook(b){const mine_=[...notes.values()].filter(n=>bookOf(n).id===b.id),act_=mine_.filter(n=>!n.trash),nt=pLista.filter(x=>x.nb===b.id).length,to=opt(live().filter(x=>x.id!==b.id).map(x=>[x.id,x.name]),null,"bt");
+  open(`¿Borrar «${b.name}»?`,h("form",{onsubmit:e=>{e.preventDefault();const t=books.get(to.value);for(const n of mine_)moveTo(n,t.id);mueveTareas(b.id,t.id);b.hidden=true;touchBook(b);if(ls.get("nb")===b.id)ls.set("nb",t.id);shut();go(null);toast(act_.length||nt?`Cuaderno borrado. Lo suyo está en «${t.name}».`:"Cuaderno borrado.")}},
+    h("p",{style:"margin:0"},act_.length||nt?`Tiene ${[act_.length&&count(act_.length),nt&&`${nt} ${nt===1?"tarea":"tareas"}`].filter(Boolean).join(" y ")}. No se borran: pasan a otro cuaderno.`:"No tiene notas ni tareas."),h("div",{hidden:!act_.length&&!nt},lab("Mover a",to)),h("div",{className:"row"},h("button",{className:"dan"},"Borrar cuaderno"),cancel())))}
 
 /* ---------- diálogos ---------- */
 const dlg=$("dlg");

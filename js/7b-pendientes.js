@@ -19,7 +19,7 @@ function filas(p){const F=Array.from({length:PR.n},()=>({t:[],c:[]})),o=[];
 let pT=0,pSig=null,pRun=0,pVer=ls.get("pendHechos",false),pData=[];
 const pendSoon=()=>{clearTimeout(pT);pT=setTimeout(pendCalc,350)};
 async function pendCalc(){if(view)return;const run=++pRun,out=[];
-  const sig=[...notes.values()].filter(n=>!n.trash).map(n=>n.id+n.updated+(n.cv||0)+n.pages.length+(n.paper||"")+JSON.stringify(n.hojas||{})).join("|")+[...plant.keys()].join();
+  const sig=[...notes.values()].filter(n=>!n.trash).map(n=>n.id+n.updated+(n.cv||0)+n.pages.length+(n.paper||"")+JSON.stringify(n.hojas||{})).join("|")+[...plant.keys()].join()+/* también si se crea, renombra o borra un cuaderno */live().map(b=>b.id+b.name+b.color).join("|");
   if(sig===pSig&&!pendCalc.fuerza)return;pendCalc.fuerza=false;
   for(const n of [...notes.values()]){if(n.trash)continue;const b=bookOf(n);n.pages.forEach((id,pi)=>{});
     for(const [pi,id] of n.pages.entries()){if(!esTareas(n,id))continue;const p=await loadPage(id,n.id,false);if(run!==pRun)return;
