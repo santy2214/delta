@@ -98,7 +98,7 @@ function aprende(raw){if(!raw||raw.length<12)return;const s=raw.filter(x=>x>0).s
 const BT={on:false,toca:false,aire:0,ult:0,prueba:null};
 function alterna(){const n=Date.now();if(n-BT.ult<260)return;BT.ult=n;if(BT.prueba){BT.prueba();return}if(!cur||dlg.open)return;
   if(act)up({pointerId:act.id,type:"pointerup"});if(T.tool==="e")T.tool=T.antes||"p";else{T.antes=T.tool==="h"?"h":"p";T.tool="e"}
-  sel=null;clearL();ls.set("tool",{tool:T.tool,c:T.c,w:T.w,hc:T.hc});tools();render();toast(T.tool==="e"?"Borrador":T.tool==="h"?"Resaltador":"Lápiz",900);try{navigator.vibrate?.(10)}catch{}}
+  sel=null;clearL();ls.set("tool",{tool:T.tool,c:T.c,w:T.w,hc:T.hc,g:T.g});tools();render();toast(T.tool==="e"?"Borrador":T.tool==="h"?"Resaltador":"Lápiz",900);try{navigator.vibrate?.(10)}catch{}}
 function botonPen(e){if(e.pointerType!=="pen")return;const t=e.type,extra=e.buttons&~33;
   if(t==="pointerdown"){if(!(e.buttons&33)&&extra){e.stopPropagation();e.preventDefault();if(!BT.on)alterna();BT.on=true;return}BT.toca=true;BT.on=!!extra;return}
   if(t==="pointerup"||t==="pointercancel"){BT.toca=false;BT.on=!!extra;return}
@@ -132,7 +132,8 @@ function dosToques(a,e){if(!a.pen||!dosOn()||!["p","h","e"].includes(a.k)||a.for
   DT={p:a.p,x:P.x,y:P.y,fin:e.timeStamp,op:null};return false}
 
 /* con el borrador en el aire se ve qué tanto va a tocar */
-const radio=()=>9/Math.min(1,V.s)+4;
+const GOMA=[["pequeño",.45,7],["mediano",1,13],["grande",2.6,20]];
+const radio=()=>(9/Math.min(1,V.s)+4)*(GOMA[T.g]||GOMA[1])[1];
 function aro(e){if(e.pointerType!=="pen"||act||sel||T.tool!=="e"||!cur)return;const q=at(e);clearL();liveT(q.i);gl.strokeStyle="#888";gl.lineWidth=1.5/V.s;gl.beginPath();gl.arc(q.x,q.y,radio(),0,7);gl.stroke()}
 cl.addEventListener("pointermove",aro);cl.addEventListener("pointerleave",()=>{if(!act&&!sel)clearL()});
 
@@ -176,11 +177,11 @@ function endereza(a){if(act!==a||a.forma||!a.s)return;const f=formaDe(a.s.p);if(
 
 /* ---------- barra de herramientas ---------- */
 const TOOLS=[["p","Lápiz (P)","M4 20l1-5L16 4l4 4L9 19z"],["h","Resaltador (H)","M4 21h8M7 17l-1-4 9-9 5 5-9 9z"],["e","Borrador (E)","M8 20h12M5 15l9-10 6 6-8 9H8z"],["l","Lazo: seleccionar y mover (L)","M12 4c5 0 8 2 8 5s-3 5-8 5-8-2-8-5 3-5 8-5zM8 14c-2 2-2 4 0 6"]];
-function tools(){const b=$("tools");const sv=()=>{ls.set("tool",{tool:T.tool,c:T.c,w:T.w,hc:T.hc});tools()};const hi=T.tool==="h",d=pd();
+function tools(){const b=$("tools");const sv=()=>{ls.set("tool",{tool:T.tool,c:T.c,w:T.w,hc:T.hc,g:T.g});tools()};const hi=T.tool==="h",d=pd();
   const B=(l,on,f,k,id)=>h("button",{type:"button",className:k.className==="dot"?"cl":null,title:l,"aria-label":l,"aria-pressed":on==null?null:String(on),onclick:f,id},k);
   b.replaceChildren(...[...TOOLS.map(([k,l,p])=>B(l,T.tool===k,()=>{T.tool=k;sel=null;clearL();sv();render()},ico(p))),h("i"),
   ...(hi?HI:INK).map((c,i)=>B(c[2],(hi?T.hc:T.c)===i&&(hi||T.tool==="p"),()=>{hi?T.hc=i:T.c=i;if(!hi)T.tool="p";sv()},h("span",{className:"dot",style:"background:"+c[d?1:0]}))),h("i"),
-  ...[1,2,3,5].map((w,i)=>B(["Extrafino","Fino","Medio","Grueso"][i],T.w===w,()=>{T.w=w;sv()},h("span",{className:"wd",style:`height:${Math.max(1,w+i-1)}px`}))),h("i"),
+  ...(T.tool==="e"?GOMA.map(([l,,px],i)=>B("Borrador "+l,(T.g??1)===i,()=>{T.g=i;sv()},h("span",{style:`display:block;width:${px}px;height:${px}px;border-radius:50%;border:1.5px solid currentColor`}))):[1,2,3,5].map((w,i)=>B(["Extrafino","Fino","Medio","Grueso"][i],T.w===w,()=>{T.w=w;sv()},h("span",{className:"wd",style:`height:${Math.max(1,w+i-1)}px`})))),h("i"),
   B("Deshacer",null,()=>undo(true),ico("M8 5L4 9l4 4M4 9h10a6 6 0 010 11h-3"),"undo"),B("Rehacer",null,()=>undo(false),ico("M16 5l4 4-4 4M20 9H10a6 6 0 000 11h3"),"redo"),h("i"),
   B("Escribir también con el dedo",T.finger,()=>{T.finger=!T.finger;ls.set("finger",T.finger);tools();toast(T.finger?"El dedo escribe. Usa dos dedos para moverte.":"Solo escribe el lápiz. El dedo mueve la página.")},ico("M9 12V5a2 2 0 014 0v6l5 1.5c1.5 .5 2 1.5 1.5 3L18 21h-8l-5-6c1-1.5 2.5-1 4 .5z")),
   assets&&B("Pegar una foto",null,()=>fotoIn.click(),ico("M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 100-8 4 4 0 000 8")),
