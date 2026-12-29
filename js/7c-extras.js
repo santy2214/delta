@@ -49,14 +49,14 @@ async function respaldoArchivo(){const notas=[],pags=[];
   const base=JSON.stringify(data),partes=[base.slice(0,-1),',"archivos":['];let peso=0,fuera=0,van=0;
   for(const k of LL)if(k.startsWith("a:")){const b=await idb.get(k);if(!b)continue;if(peso+b.size>MAXRESP){fuera++;continue}peso+=b.size;partes.push(new Blob([(van++?",":"")+JSON.stringify([k.slice(2),await aTexto(b)])]))}
   partes.push("]}");
-  return{n:notas.length,fuera,file:new File(partes,`DELTA-respaldo-${ymd()}.json`,{type:"application/json"})}}
+  return{n:notas.length,fuera,file:new File(partes,`DELTA-respaldo-${ymd()}.txt`,{type:"text/plain"})/* Chrome no deja compartir .json */}}
 function respaldoBaja(r){const a=h("a",{href:URL.createObjectURL(r.file),download:r.file.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);ls.set("respaldoAt",Date.now());drawLib();toast(`Respaldo guardado en Descargas: ${r.n} notas. Cópialo a Drive.${r.fuera?` Faltan ${r.fuera} archivos grandes que no cupieron; guarda esos PDF aparte.`:""}`,r.fuera?20000:10000)}
 /* el menú de compartir de Android deja elegir Drive y su carpeta */
-async function respaldoEnvia(r){const ok=()=>{ls.set("respaldoAt",Date.now());drawLib();toast(`Respaldo compartido: ${r.n} notas. Confirma en Drive que el archivo quedó en tu carpeta.`,10000)};
+async function respaldoEnvia(r,reintento){const ok=()=>{ls.set("respaldoAt",Date.now());drawLib();toast(`Respaldo compartido: ${r.n} notas. Confirma en Drive que el archivo quedó en tu carpeta.`,10000)};
   if(r.fuera||r.file.size>45e6||!navigator.canShare?.({files:[r.file]}))return respaldoBaja(r);
   try{await navigator.share({files:[r.file],title:"Respaldo de DELTA"});ok()}
   catch(e){if(e?.name==="AbortError")toast("Respaldo cancelado. No se guardó.",6000,{t:"Reintentar",f:()=>respaldoEnvia(r)});
-    else if(e?.name==="NotAllowedError")toast("Toca para elegir dónde guardar el respaldo.",60000,{t:"Guardar en Drive",f:()=>respaldoEnvia(r)});else respaldoBaja(r)}}
+    else if(e?.name==="NotAllowedError"&&!reintento)toast("Toca para elegir dónde guardar el respaldo.",60000,{t:"Guardar en Drive",f:()=>respaldoEnvia(r,true)});else respaldoBaja(r)}}
 async function respaldoHacer(){toast("Preparando el respaldo…",3000);respaldoEnvia(await respaldoArchivo())}
 function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch{toast("Ese archivo no es un respaldo de DELTA.",7000);return}
   if(d?.delta!==1||!Array.isArray(d.notas)||!Array.isArray(d.pags)){toast("Ese archivo no es un respaldo de DELTA.",7000);return}
@@ -79,8 +79,8 @@ function respaldoLee(f){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.
         else if(["pendTxt","repaso","revision","apl","fch","metas","suelta","fnota","pos","papelNb"].includes(c)){if(!v||typeof v!=="object")continue;v={...v,...ls.get(c,{})}}
         ls.set(c,v)}
       location.reload()}},"Restaurar"),cancel()))};r.readAsText(f)}
-const fileR=h("input",{type:"file",accept:"application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
-const APP_V="v20";$("ver").textContent=APP_V;
+const fileR=h("input",{type:"file",accept:"text/plain,.txt,application/json,.json",hidden:true,onchange:()=>{const f=fileR.files[0];fileR.value="";if(f)respaldoLee(f)}});
+const APP_V="v21";$("ver").textContent=APP_V;
 /* borra solo la copia guardada de la app (no tus notas) y la baja de nuevo */
 async function actualizaApp(){try{const r=await fetch("sw.js",{cache:"no-store"});if(!r.ok)throw 0}catch{toast("Sin internet: no se puede actualizar ahora. Tus notas siguen intactas.",6000);return}toast("Actualizando…",4000);try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch{}try{await fetch("index.html",{cache:"reload"})}catch{}location.reload()}
 function respUI(){RESP.hidden=!!view;if(view)return;const at=ls.get("respaldoAt",0),dias=at?Math.floor((Date.now()-at)/864e5):null;
