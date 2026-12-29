@@ -209,7 +209,7 @@ function descarta(n){n.gone=true;for(const id of n.pages){const p=pages.get(id);
 function theme(){const b=bookOf(cur);paintNb($("ed"),b);$("where").textContent=b.name}
 $("back").onclick=closeNote;$("addp").onclick=()=>addPage();$("title").oninput=e=>{cur.title=e.target.value.slice(0,200);touchNote(cur,"title")};
 $("new").onclick=()=>create({});$("nbnew").onclick=()=>create({nb:view});
-function create(o){const b=books.get(o.nb)||books.get(ls.get("nb"))||live()[0],k=b&&!b.hidden?b:live()[0];if(!k){bookDlg();return}ls.set("nb",k.id);const m=ls.get("papelNb",{})[k.id]||{},mp=m.paper&&okHoja(m.paper)?m.paper:null;const n=newNote({...(mp?{paper:mp}:{}),...(TONO[m.tono]?{tono:m.tono}:{}),...o,nb:k.id,area:k.area,...(o.event?{paper:"reunion"}:{}),...(k.id==="a-Diario"&&!mp&&!o.paper&&!o.event?{paper:"journal"}:{})});n.isNew=true;notes.set(n.id,n);touchNote(n);openNote(n.id)}
+function create(o){const b=books.get(o.nb)||books.get(ls.get("nb"))||live()[0],k=b&&!b.hidden?b:live()[0];if(!k){bookDlg();return}ls.set("nb",k.id);const m=ls.get("papelNb",{})[k.id]||{},mp=m.paper&&okHoja(m.paper)?m.paper:null;const n=newNote({paper:mp||"rayas",...(TONO[m.tono]?{tono:m.tono}:{}),...o,nb:k.id,area:k.area,...(o.event?{paper:"reunion"}:{}),...(k.id==="a-Diario"&&!mp&&!o.paper&&!o.event?{paper:"journal"}:{})});n.isNew=true;notes.set(n.id,n);touchNote(n);openNote(n.id)}
 
 /* ---------- borrar páginas: salen de la nota, pero se pueden recuperar durante 30 días ---------- */
 const DIAS30=2592e6;
